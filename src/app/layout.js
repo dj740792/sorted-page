@@ -1,12 +1,11 @@
-import { Inter_Tight, Geist_Mono } from "next/font/google";
-import "lenis/dist/lenis.css";
+import { Fraunces, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/_components/SmoothScroll";
 
-const interTight = Inter_Tight({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-inter-tight",
+  weight: ["400", "500", "600"],
+  variable: "--font-fraunces",
 });
 const geistMono = Geist_Mono({
   subsets: ["latin"],
@@ -14,13 +13,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Sorted",
+  title: "Sorted: your receipts, sorted",
   description: "Snap your receipts and get a clean monthly expense report.",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${interTight.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${geistMono.variable}`}>
       <body>
         <SmoothScroll>{children}</SmoothScroll>
       </body>

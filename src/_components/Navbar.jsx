@@ -20,15 +20,14 @@ const prefersReduced = () =>
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState(null); // section in view
-  const [hovered, setHovered] = useState(null); // link under pointer or focus
-
+  const [active, setActive] = useState(null); 
+  const [hovered, setHovered] = useState(null); 
   const root = useRef(null);
   const pill = useRef(null);
   const menu = useRef(null);
   const linkEls = useRef({});
 
-  // glass deepens once the page scrolls; clear the active link at the top
+
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 8);
@@ -39,7 +38,7 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // which section is in the middle of the screen
+  
   useEffect(() => {
     const els = links
       .map((l) => document.getElementById(l.href.slice(1)))
@@ -58,7 +57,7 @@ export default function Navbar() {
     return () => io.disconnect();
   }, []);
 
-  // Escape closes the mobile menu
+ 
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && setOpen(false);
@@ -66,7 +65,6 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // close the mobile menu if the window grows to desktop width
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 768px)");
     const onChange = (e) => e.matches && setOpen(false);
@@ -74,7 +72,7 @@ export default function Navbar() {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  // sliding glass pill behind the hovered / active link
+ 
   useGSAP(
     () => {
       const target = hovered ?? active;
@@ -92,7 +90,6 @@ export default function Navbar() {
         height: el.offsetHeight,
       };
 
-      // first appearance: jump into place, then fade in (don't fly in from 0)
       if (gsap.getProperty(pill.current, "opacity") === 0) {
         gsap.set(pill.current, box);
       }
@@ -108,7 +105,7 @@ export default function Navbar() {
     { dependencies: [hovered, active], scope: root }
   );
 
-  // mobile menu open / close
+
   useGSAP(
     () => {
       const el = menu.current;
@@ -146,7 +143,7 @@ export default function Navbar() {
       <nav
         aria-label="Main"
         data-scrolled={scrolled}
-        className="glass mx-auto max-w-3xl rounded-[28px] px-2 py-2"
+        className="glass mx-auto max-w-4xl rounded-3xl px-2 py-2"
       >
         <div className="flex items-center justify-between">
           <Link
@@ -191,7 +188,7 @@ export default function Navbar() {
           <div className="flex items-center gap-1">
             <Link
               href="#download"
-              className="rounded-full bg-brand px-5 py-2.5 text-base font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_4px_14px_rgb(10_85_245/0.35)] transition-transform hover:-translate-y-px active:translate-y-0 motion-reduce:transition-none"
+              className="rounded-full bg-brand px-5 py-2.5 text-base font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_4px_14px_rgb(10_85_245/0.35)] transition-transform hover:-translate-y-px active:translate-y-0 motion-reduce:transition-none hidden lg:block"
             >
               Download app
             </Link>

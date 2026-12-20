@@ -1,112 +1,118 @@
-import Image from "next/image";
-import Link from "next/link";
-import PhoneMockup from "./PhoneMockup";
+"use client";
 
-const cards = [
-  {
-    src: "/floating-ui/solid-card.svg",
-    w: 466,
-    h: 244,
-    className: "hidden md:block left-[8%] top-[19%] w-66 -rotate-4",
-  },
-  {
-    src: "/floating-ui/shops-chip.svg",
-    w: 208,
-    h: 152,
-    className: "hidden md:block left-[20%] top-[3%] w-44 rotate-2",
-  },
-  {
-    src: "/floating-ui/metro-cab.svg",
-    w: 220,
-    h: 288,
-    className: "hidden md:block left-[20%] top-[60%] w-40 ",
-  },
-  {
-    src: "/floating-ui/total-chip.svg",
-    w: 192,
-    h: 76,
-    className:
-      "left-0 top-[27%] w-32 sm:w-36 md:left-[28%] md:top-[46%] md:w-45",
-  },
-  {
-    src: "/floating-ui/spend-chart.svg",
-    w: 216,
-    h: 214,
-    className: "hidden md:block right-[22%] -top-[1%] w-54",
-  },
-
-  {
-    src: "/floating-ui/sparkline-card.svg",
-    w: 226,
-    h: 144,
-    className: "hidden md:block right-[16%] top-[44%] w-44 rotate-2",
-  },
-  {
-    src: "/floating-ui/scan-toast.svg",
-    w: 286,
-    h: 88,
-    className:
-      "right-0 top-[56%] w-48 sm:w-56 md:right-[17%] md:top-[72%] md:w-74",
-  },
-];
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
 
 export default function Hero() {
+  const logoRef = useRef(null);
+  const leftEyeRef = useRef(null);
+  const rightEyeRef = useRef(null);
+
+  useEffect(() => {
+    const logo = logoRef.current;
+
+    if (!logo) return;
+
+    const handleMouseMove = (e) => {
+      const rect = logo.getBoundingClientRect();
+
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      const dx = e.clientX - centerX;
+      const dy = e.clientY - centerY;
+
+      const angle = Math.atan2(dy, dx);
+
+      const distance = Math.min(7, Math.sqrt(dx * dx + dy * dy) / 70);
+
+      const x = Math.cos(angle) * distance;
+      const y = Math.sin(angle) * distance;
+
+      gsap.to([leftEyeRef.current, rightEyeRef.current], {
+        x,
+        y,
+        duration: 0.18,
+        ease: "power2.out",
+        overwrite: true,
+      });
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, []);
+
   return (
-    <section className="relative overflow-hidden px-4 pt-28 md:pt-36 min-h-screen ">
-      <div className="mx-auto flex max-w-7xl flex-col items-center text-center">
-        <h1
-          className="mt-4 font-medium"
-          style={{
-            fontSize: "clamp(2.5rem, 5vw, 4rem)",
-            letterSpacing: "-0.05em",
-            lineHeight: 0.98,
-          }}
-        >
-          <span className="block text-black/80">That pile of receipts?</span>
-          <span className="block text-brand">Sorted.</span>
+    <section className="min-h-screen overflow-hidden bg-white px-5">
+  
+
+      <div className="mx-auto flex max-w-5xl flex-col items-center pt-32 text-center sm:pt-36 md:pt-40">
+        <h1 className="text-[clamp(3rem,7vw,6rem)] font-medium leading-[0.9] tracking-[-0.065em] text-black">
+          <span className="block">That pile of receipts?</span>
+
+          <span className="mt-1 block text-neutral-500">Sorted.</span>
         </h1>
 
-        <p className="mt-2 max-w-lg text-base text-balance text-muted md:text-lg">
+        <p className="mt-6 max-w-lg text-base leading-relaxed text-neutral-500 sm:text-lg">
           Snap your receipts and get a clean monthly expense report.
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-          <Link
+
+
+        <div className="mt-8 flex items-center gap-3">
+          <a
             href="#download"
-            className="rounded-full bg-brand px-6 py-3 font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_4px_14px_rgb(10_85_245/0.35)]"
+            className="rounded-full bg-[#1460ed] px-7 py-3.5 text-sm font-medium text-white transition-transform hover:scale-[1.03]"
           >
             Download app
-          </Link>
-          <Link
+          </a>
+
+          <a
             href="#how"
-            className="rounded-full px-5 py-3 font-medium hover:text-brand"
+            className="rounded-full border border-neutral-200 bg-white px-7 py-3.5 text-sm font-medium text-neutral-700 transition-all hover:border-neutral-300 hover:bg-neutral-50"
           >
-            See how it works ↓
-          </Link>
+            See how it works
+          </a>
         </div>
       </div>
 
-      {/* ---------- Phone and cards ---------- */}
-      <div className="relative mx-auto mt-4 h-110 max-w-7xl sm:h-125 md:mt-10 md:h-145  ">
-        <div className="absolute inset-0 mask-[linear-gradient(to_bottom,black_72%,transparent)] ">
-          <PhoneMockup className="absolute top-0 left-1/2 z-10 w-62.5 -translate-x-1/2 sm:w-72.5 md:w-90" />
 
-          {cards.map((card) => (
-            <div
-              key={card.src}
-              aria-hidden="true"
-              className={`absolute z-20 ${card.className}`}
-            >
-              <Image
-                src={card.src}
-                alt=""
-                width={card.w}
-                height={card.h}
-                unoptimized
-                className="h-auto w-full "
+
+   
+      <div className="mt-24 flex justify-center sm:mt-28">
+        <div ref={logoRef} className="relative w-[min(70vw,620px)]">
+          <svg
+            viewBox="0 0 600 330"
+            className="block h-auto w-full"
+            fill="none"
+          >
+     
+            <path fill="#212121" d="M 20 330 A 280 280 0 0 1 580 330 Z " />
+
+ 
+            <g fill="white" stroke="none">
+              <rect
+                ref={leftEyeRef}
+                x="190"
+                y="105"
+                width="58"
+                height="115"
+                rx="29"
               />
-            </div>
-          ))}
+
+              <rect
+                ref={rightEyeRef}
+                x="352"
+                y="105"
+                width="58"
+                height="115"
+                rx="29"
+              />
+            </g>
+          </svg>
         </div>
       </div>
     </section>
