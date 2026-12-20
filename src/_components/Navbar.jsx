@@ -188,7 +188,7 @@ export default function Navbar() {
           <div className="flex items-center gap-1">
             <Link
               href="#download"
-              className="rounded-full bg-[#F28C28] px-5 py-2.5 text-base font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_4px_14px_rgb(10_85_245/0.35)] transition-transform hover:-translate-y-px active:translate-y-0 motion-reduce:transition-none hidden lg:block"
+              className="rounded-full bg-brand px-5 py-2.5 text-base font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_4px_14px_rgb(10_85_245/0.35)] transition-transform hover:-translate-y-px active:translate-y-0 motion-reduce:transition-none hidden lg:block"
             >
               Download app
             </Link>

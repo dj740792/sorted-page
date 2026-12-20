@@ -8,7 +8,7 @@ export default function page() {
       <Navbar />
       <main id="main">
         <Hero />
-        <div ></div>
+        <div className="h-screen"></div>
         <div/>
         
       </main>
