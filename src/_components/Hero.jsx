@@ -14,35 +14,50 @@ export default function Hero() {
 
     if (!logo) return;
 
-    const handleMouseMove = (e) => {
+    const eyes = [leftEyeRef.current, rightEyeRef.current];
+    const moveEyes = eyes.map((eye) =>
+      gsap.quickTo(eye, "x", { duration: 0.08, ease: "power3.out" }),
+    );
+    const moveEyesY = eyes.map((eye) =>
+      gsap.quickTo(eye, "y", { duration: 0.08, ease: "power3.out" }),
+    );
+
+    const handlePointerMove = (event) => {
       const rect = logo.getBoundingClientRect();
+      const dx = event.clientX - (rect.left + rect.width / 2);
+      const dy = event.clientY - (rect.top + rect.height / 2);
+      const distance = Math.hypot(dx, dy);
 
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
+      if (distance === 0) return;
 
-      const dx = e.clientX - centerX;
-      const dy = e.clientY - centerY;
-
+      const sensitivity = Math.min(
+        1,
+        distance / (Math.max(rect.width, rect.height) * 0.22),
+      );
       const angle = Math.atan2(dy, dx);
+      const x = Math.cos(angle) * 18 * sensitivity;
+      const y = Math.sin(angle) * 14 * sensitivity;
 
-      const distance = Math.min(7, Math.sqrt(dx * dx + dy * dy) / 70);
-
-      const x = Math.cos(angle) * distance;
-      const y = Math.sin(angle) * distance;
-
-      gsap.to([leftEyeRef.current, rightEyeRef.current], {
-        x,
-        y,
-        duration: 0.18,
-        ease: "power2.out",
-        overwrite: true,
-      });
+      moveEyes.forEach((moveEye) => moveEye(x));
+      moveEyesY.forEach((moveEyeY) => moveEyeY(y));
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    const resetEyes = () => {
+      moveEyes.forEach((moveEye) => moveEye(0));
+      moveEyesY.forEach((moveEyeY) => moveEyeY(0));
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, {
+      passive: true,
+    });
+    window.addEventListener("pointerleave", resetEyes);
+    window.addEventListener("blur", resetEyes);
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerleave", resetEyes);
+      window.removeEventListener("blur", resetEyes);
+      resetEyes();
     };
   }, []);
 
@@ -69,20 +84,19 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="mt-14 flex justify-center sm:mt-18 bg-blue-600 rounded-[74px] p-9" >
+      <div className="mt-14 flex justify-center sm:mt-18 bg-blue-600 rounded-[44px] lg:rounded-[74px] p-9" >
         <div ref={logoRef} className="relative w-[min(100vw,620px)] ">
           <svg
             viewBox="0 0 512 512"
             className="block h-auto w-full"
             fill="none"
           >
-            {/* Mascot silhouette matching trace.svg */}
+          
             <path
               fill="#ffffff "
               d="M 85 128 C 85 48 158 0 240 0 C 282 0 318 22 332 58 C 378 36 446 28 486 42 C 514 52 508 82 478 100 C 446 118 398 128 358 128 C 420 170 452 246 452 320 C 452 434 366 512 248 512 L 42 512 C 16 512 0 494 0 468 L 0 302 C 0 218 34 162 85 128 Z"
             />
 
-            {/* Shorter, wider mouse-tracking capsule eyes */}
             <g fill="#2468FA" stroke="none">
               <rect
                 ref={leftEyeRef}

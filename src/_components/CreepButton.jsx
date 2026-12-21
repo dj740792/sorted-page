@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
@@ -10,11 +10,18 @@ export default function TrackButton({
   children = "Start tracking",
   className = "",
   onClick,
+  peekDelayMs = 650,
 }) {
   const rootRef = useRef(null);
   const underRef = useRef(null);
   const pillRef = useRef(null);
   const eyesRef = useRef(null);
+
+  const [peeked, setPeeked] = useState(false);
+  const isHoveredRef = useRef(false);
+  const isPressedRef = useRef(false);
+  const animControlsRef = useRef(null);
+  const timeoutRef = useRef(null);
 
   useGSAP(
     () => {
@@ -27,8 +34,12 @@ export default function TrackButton({
         const eyes = eyesRef.current;
         if (!root || !under || !pill || !eyes) return;
 
-   
-        gsap.set(under, { autoAlpha: 0, y: -2, scaleY: 0.85, transformOrigin: "50% 0%" });
+        gsap.set(under, {
+          autoAlpha: 0,
+          y: -2,
+          scaleY: 0.85,
+          transformOrigin: "50% 0%",
+        });
         gsap.set(eyes, { y: 14, autoAlpha: 0 });
 
         const blink = gsap.timeline({ repeat: -1, repeatDelay: 3.6 });
@@ -41,7 +52,7 @@ export default function TrackButton({
           })
           .to(eyes, { scaleY: 1, duration: 0.14, ease: "power2.out" });
 
-        const onEnter = () => {
+        const showPeek = () => {
           gsap.to(under, {
             autoAlpha: 1,
             y: 10,
@@ -68,7 +79,7 @@ export default function TrackButton({
           });
         };
 
-        const onLeave = () => {
+        const hidePeek = () => {
           gsap.to(under, {
             autoAlpha: 0,
             y: -2,
@@ -80,6 +91,7 @@ export default function TrackButton({
           gsap.to(pill, {
             y: 0,
             rotate: 0,
+            scale: 1,
             duration: 0.26,
             ease: "power3.out",
             overwrite: "auto",
@@ -94,7 +106,7 @@ export default function TrackButton({
           });
         };
 
-        const onDown = () => {
+        const pressDown = () => {
           gsap.to(pill, {
             y: 1.5,
             rotate: 0,
@@ -105,15 +117,31 @@ export default function TrackButton({
           });
         };
 
-        const onUp = () => {
-          gsap.to(pill, {
-            y: -11,
-            rotate: -5.5,
-            scale: 1,
-            duration: 0.2,
-            ease: "back.out(1.8)",
-            overwrite: "auto",
-          });
+        animControlsRef.current = { showPeek, hidePeek, pressDown };
+
+        const onEnter = (e) => {
+          if (e.pointerType === "touch") return;
+          isHoveredRef.current = true;
+          showPeek();
+        };
+
+        const onLeave = (e) => {
+          if (e.pointerType === "touch") return;
+          isHoveredRef.current = false;
+          isPressedRef.current = false;
+          if (!peeked) hidePeek();
+        };
+
+        const onDown = () => {
+          isPressedRef.current = true;
+          pressDown();
+        };
+
+        const onUp = (e) => {
+          isPressedRef.current = false;
+          if (e.pointerType !== "touch" && isHoveredRef.current) {
+            showPeek();
+          }
         };
 
         root.addEventListener("pointerenter", onEnter);
@@ -123,6 +151,7 @@ export default function TrackButton({
 
         return () => {
           blink.kill();
+          animControlsRef.current = null;
           root.removeEventListener("pointerenter", onEnter);
           root.removeEventListener("pointerleave", onLeave);
           root.removeEventListener("pointerdown", onDown);
@@ -130,21 +159,48 @@ export default function TrackButton({
         };
       });
     },
-    { scope: rootRef }
+    { scope: rootRef },
   );
+
+  useEffect(() => {
+    const controls = animControlsRef.current;
+    if (!controls) return;
+
+    if (peeked || isHoveredRef.current) {
+      controls.showPeek();
+    } else if (!isPressedRef.current) {
+      controls.hidePeek();
+    }
+  }, [peeked]);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  const handleClick = (e) => {
+    setPeeked(true);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => {
+      setPeeked(false);
+    }, peekDelayMs);
+
+    onClick?.(e);
+  };
 
   return (
     <button
       ref={rootRef}
       type="button"
-      onClick={onClick}
-      className={`group relative inline-flex cursor-pointer select-none items-center justify-center rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#D97729]/35 ${className}`}
+      onClick={handleClick}
+      aria-pressed={peeked}
+      className={`group relative inline-flex cursor-pointer select-none items-center justify-center rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[#D97729]/35 ${className}`}
     >
-      {/* Under-layer: hidden at rest, drops out on hover with tall capsule eyes */}
       <span
         ref={underRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0.5 inset-y-0 overflow-hidden rounded-full bg-[#0632a2] opacity-0 will-change-transform"
+        className="pointer-events-none absolute inset-x-0.5 inset-y-0 overflow-hidden rounded-2xl bg-[#0632a2] opacity-0 will-change-transform"
       >
         <svg
           ref={eyesRef}
@@ -156,11 +212,10 @@ export default function TrackButton({
         </svg>
       </span>
 
-      {/* Top layer: flat warm terracotta/amber pill covers 100% at rest */}
+      {/* Top layer: flat pill covers 100% at rest */}
       <span
         ref={pillRef}
-        
-        className="relative z-10 inline-flex items-center justify-center rounded-2xl border-[1.2px] border-[#ffffff] bg-brand px-7 py-3 text-sm font-extrabold tracking-[0.08em] text-[#ffffff] uppercase will-change-transform sm:px-8 sm:py-3.5 sm:text-base"
+        className="relative z-10 inline-flex items-center justify-center rounded-2xl border-[1.2px] border-white bg-brand px-7 py-3 text-sm font-extrabold tracking-[0.08em] text-white uppercase will-change-transform sm:px-8 sm:py-3.5 sm:text-base"
       >
         {children}
       </span>
