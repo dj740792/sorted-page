@@ -47,7 +47,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="min-h-screen overflow-hidden bg-white px-5">
+    <section className="min-h-screen overflow-hidden  px-5">
       <div className="mx-auto flex max-w-7xl flex-col items-center pt-32 text-center sm:pt-36 md:pt-40 ">
         <h1
           className="text-[clamp(5rem,12vw,6rem)] leading-[0.9] tracking-[-0.015em] text-[#494949]"
