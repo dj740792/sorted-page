@@ -59,7 +59,7 @@ export default function TrackingScene() {
             end: 1,
           },
           duration: 1,
-          ease: "none",
+          ease: "power1",
         },
         "<0.35",
       );
@@ -84,14 +84,6 @@ export default function TrackingScene() {
         duration: 0.2,
         ease: "back.out(2)",
       });
-
-      // FOUND YA
-      tl.to(foundEl, {
-        opacity: 1,
-        y: 0,
-        duration: 0.35,
-        ease: "power2.out",
-      });
     }, sectionRef);
 
     return () => ctx.revert();
@@ -100,14 +92,14 @@ export default function TrackingScene() {
   return (
     <section
       ref={sectionRef}
-      className="relative h-screen overflow-hidden flex items-end "
+      className="relative h-screen overflow-hidden flex items-end"
     >
       <div className="absolute left-[2%]  z-10  min-w-[30vw] w-[33vw]">
         <img src="/svg/warehouse.svg" alt="" className="h-auto w-full" />
       </div>
 
       <div className="absolute right-[2%]  z-10 min-w-[30vw] w-[33vw] ">
-        <img src="/svg/customer.svg" alt="" className="h-auto w-full" />
+        <img src="/svg/home.svg" alt="" className="h-auto w-full " />
       </div>
 
       {/* ROUTE */}
@@ -119,8 +111,8 @@ export default function TrackingScene() {
       >
         <path
           id="trackingPath"
-          d="M 8 8 H 800"
-          stroke="#2468F9"
+          d="M 5 12 H 800"
+          stroke="#37C1FD"
           strokeWidth="9"
           strokeDasharray="1 36"
           strokeLinecap="round"
@@ -131,7 +123,7 @@ export default function TrackingScene() {
         ref={packageRef}
         className="absolute left-[12%] top-[calc(68%-20px)] z-20 w-12 sm:w-16"
       >
-        <img src="/svg/package.svg" alt="" className="h-auto w-full" />
+        <img src="/svg/package.svg" alt="" className="h-auto w-full " />
       </div>
 
       <div
@@ -140,8 +132,6 @@ export default function TrackingScene() {
       >
         <img src="/svg/mascot.svg" alt="" className="h-auto w-full" />
       </div>
-
-    
     </section>
   );
 }

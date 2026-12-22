@@ -200,7 +200,7 @@ export default function TrackButton({
       <span
         ref={underRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0.5 inset-y-0 overflow-hidden rounded-2xl bg-[#0632a2] opacity-0 will-change-transform"
+        className="pointer-events-none absolute inset-x-0.5 inset-y-0 overflow-hidden rounded-2xl bg-[#009adc] opacity-0 will-change-transform"
       >
         <svg
           ref={eyesRef}
@@ -215,7 +215,7 @@ export default function TrackButton({
       {/* Top layer: flat pill covers 100% at rest */}
       <span
         ref={pillRef}
-        className="relative z-10 inline-flex items-center justify-center rounded-2xl border-[1.2px] border-white bg-brand px-7 py-3 text-sm font-extrabold tracking-[0.08em] text-white uppercase will-change-transform sm:px-8 sm:py-3.5 sm:text-base"
+        className="relative z-10 inline-flex items-center justify-center rounded-2xl border-[1.2px] border-white bg-[#37C1FD] px-7 py-3 text-sm font-extrabold tracking-[0.08em] text-white uppercase will-change-transform sm:px-8 sm:py-3.5 sm:text-base"
       >
         {children}
       </span>
