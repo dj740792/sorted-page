@@ -58,6 +58,7 @@ export default function Navbar() {
   const tile = useRef(null);
   const closeTimer = useRef(null);
   const lastPointer = useRef("mouse");
+  const isFirstRender = useRef(true);
 
   function openNow() {
     clearTimeout(closeTimer.current);
@@ -94,14 +95,31 @@ export default function Navbar() {
 
   useGSAP(
     () => {
-      const speed = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      const speed = window.matchMedia("(prefers-reduced-motion: reduce)")
+        .matches
         ? 0
         : 1;
+
+      if (isFirstRender.current) {
+        isFirstRender.current = false;
+        gsap.set(tile.current, {
+          autoAlpha: 0,
+          y: -8,
+          scale: 0.94,
+          transformOrigin: "100% 0%",
+        });
+        gsap.set(".menu-item", { autoAlpha: 0, y: -6 });
+        gsap.set(dots.current, { rotate: 0 });
+        gsap.set(button.current, {
+          backgroundColor: "#37C1FD",
+          color: "#ffffff",
+        });
+        return;
+      }
 
       if (open) {
         gsap
           .timeline({ defaults: { ease: "power3.out" } })
-          // Blue tile comes up from behind the button
           .fromTo(
             tile.current,
             {
@@ -114,28 +132,25 @@ export default function Navbar() {
               autoAlpha: 1,
               y: 0,
               scale: 1,
-              duration: 0.32 * speed,
+              duration: 0.42 * speed,
             },
             0
           )
-          // Same button flips from blue to white
           .to(
             button.current,
             {
               backgroundColor: "#ffffff",
               color: "#37C1FD",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.08)",
-              duration: 0.24 * speed,
+              duration: 0.44 * speed,
             },
             0.03
           )
-          // Dots spin in sync with the tile
           .to(
             dots.current,
             {
               rotate: 180,
-              duration: 0.34 * speed,
-              ease: "power2.out",
+              duration: 0.54 * speed,
+              ease: "none",
             },
             0.04
           )
@@ -152,12 +167,8 @@ export default function Navbar() {
           );
       } else {
         gsap
-          .timeline({ defaults: { ease: "power2.inOut" } })
-          .to(
-            ".menu-item",
-            { autoAlpha: 0, y: -4, duration: 0.12 * speed },
-            0
-          )
+          .timeline({ defaults: { ease: "none" } })
+          .to(".menu-item", { autoAlpha: 0, y: -4, duration: 0.12 * speed }, 0)
           .to(
             tile.current,
             {
@@ -173,8 +184,7 @@ export default function Navbar() {
             {
               backgroundColor: "#37C1FD",
               color: "#ffffff",
-              boxShadow: "0 0 0 rgba(0,0,0,0)",
-              duration: 0.2 * speed,
+              duration: 0.4 * speed,
             },
             0.04
           )
@@ -196,7 +206,7 @@ export default function Navbar() {
       <nav
         ref={root}
         aria-label="Main"
-        className="mx-auto flex h-14  items-center justify-between"
+        className="mx-auto flex h-14 items-center justify-between"
       >
         <Link href="#main" className="relative block shrink-0">
           <Image
@@ -214,7 +224,6 @@ export default function Navbar() {
           onPointerEnter={(e) => e.pointerType === "mouse" && openNow()}
           onPointerLeave={(e) => e.pointerType === "mouse" && closeSoon()}
         >
-          {/* The single button: stays z-20 and morphs in place */}
           <button
             ref={button}
             type="button"
@@ -231,11 +240,11 @@ export default function Navbar() {
             <MenuDots dotsRef={dots} className="size-5 lg:size-5.5" />
           </button>
 
-          {/* Open tile: comes up right behind the button */}
           <div
             ref={tile}
             id="nav-menu"
-            className="invisible absolute -top-2.5 -right-2.5 z-10 w-67 rounded-[28px] bg-[#37C1FD] p-3.5 pt-16.5  sm:w-[288px] lg:w-77.5 lg:p-4 lg:pt-18.5"
+            style={{ visibility: "hidden", opacity: 0 }}
+            className="pointer-events-none absolute -top-2.5 -right-2.5 z-10 w-67 rounded-[28px] bg-[#37C1FD] p-3.5 pt-16.5 sm:w-[288px] lg:w-77.5 lg:p-4 lg:pt-18.5"
           >
             <ul className="space-y-2.5 px-3 pb-3 lg:space-y-3 lg:px-4 lg:pb-4">
               {links.map((link) => (
@@ -243,7 +252,7 @@ export default function Navbar() {
                   <Link
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="group/link flex items-center gap-3.5 text-[22px] font-medium text-white lg:text-[25px]"
+                    className="group/link pointer-events-auto flex items-center gap-3.5 text-[22px] font-medium text-white lg:text-[25px]"
                   >
                     <span className="size-2.5 shrink-0 rounded-full bg-white" />
                     <RollText text={link.label} />

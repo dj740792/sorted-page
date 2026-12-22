@@ -3,134 +3,240 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MotionPathPlugin } from "gsap/MotionPathPlugin";
-gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function TrackingScene() {
   const sectionRef = useRef(null);
+  const stageRef = useRef(null);
+  const warehouseRef = useRef(null);
+  const homeRef = useRef(null);
+  const routeRef = useRef(null);
   const packageRef = useRef(null);
   const mascotRef = useRef(null);
-  const foundRef = useRef(null);
 
   useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
-      const packageEl = packageRef.current;
-      const mascotEl = mascotRef.current;
-      const foundEl = foundRef.current;
+    const section = sectionRef.current;
+    const stage = stageRef.current;
+    const route = routeRef.current;
+    const pkg = packageRef.current;
+    const mascot = mascotRef.current;
 
-      gsap.set(foundEl, {
-        opacity: 0,
-        y: 12,
-      });
+    if (!section || !stage || !route || !pkg || !mascot) return;
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "+=400",
-          scrub: 1,
-          pin: true,
-          anticipatePin: 1,
-        },
-      });
+    let tl;
+    let resizeRaf = 0;
 
-      // PACKAGE MOVES FIRST
-      tl.to(packageEl, {
-        motionPath: {
-          path: "#trackingPath",
-          align: "#trackingPath",
-          alignOrigin: [0.5, 0.5],
-          start: 0,
-          end: 1,
-        },
-        duration: 1,
-        ease: "none",
-      });
+    const buildTimeline = () => {
+      if (tl) {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+      }
 
-      // MASCOT FOLLOWS BEHIND
-      tl.to(
-        mascotEl,
-        {
-          motionPath: {
-            path: "#trackingPath",
-            align: "#trackingPath",
-            alignOrigin: [0.5, 0.5],
-            start: 0,
-            end: 1,
-          },
-          duration: 1,
-          ease: "power1",
-        },
-        "<0.35",
+      const stageRect = stage.getBoundingClientRect();
+      const routeRect = route.getBoundingClientRect();
+      const pkgRect = pkg.getBoundingClientRect();
+      const mascotRect = mascot.getBoundingClientRect();
+
+      const startX = routeRect.left - stageRect.left - pkgRect.width * 0.25;
+      const endX = routeRect.right - stageRect.left - pkgRect.width * 0.75;
+      const travelDistance = Math.max(60, endX - startX);
+
+      const routeCenterY = routeRect.top - stageRect.top + routeRect.height * 0.5;
+      const pkgRestY = routeCenterY - pkgRect.height * 0.5;
+      const mascotRestY = routeCenterY - mascotRect.height * 0.55;
+
+      const mascotStartX = routeRect.left - stageRect.left - mascotRect.width * 0.35;
+      const mascotEndX = routeRect.right - stageRect.left - mascotRect.width * 0.65;
+      const mascotTravel = Math.max(60, mascotEndX - mascotStartX);
+
+      const scrollDistance = Math.round(
+        gsap.utils.clamp(420, 900, window.innerHeight * 0.85)
       );
 
-      // PACKAGE DISAPPEARS
-      tl.to(packageEl, {
-        scale: 0,
-        opacity: 0,
-        duration: 0.25,
-        ease: "power2.in",
-      });
-
-      // MASCOT REACTS
-      tl.to(mascotEl, {
-        scale: 1.08,
-        duration: 0.2,
-        ease: "power2.out",
-      });
-
-      tl.to(mascotEl, {
+      gsap.set(pkg, {
+        left: startX,
+        top: pkgRestY,
+        x: 0,
+        y: 0,
         scale: 1,
+        opacity: 1,
+        transformOrigin: "50% 50%",
+      });
+
+      gsap.set(mascot, {
+        left: mascotStartX,
+        top: mascotRestY,
+        x: 0,
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        transformOrigin: "50% 50%",
+      });
+
+      tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: `+=${scrollDistance}`,
+          scrub: 0.8,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      tl.to(
+        pkg,
+        {
+          x: travelDistance,
+          duration: 1,
+          ease: "none",
+        },
+        0
+      );
+
+      tl.to(
+        mascot,
+        {
+          x: mascotTravel,
+          duration: 1.05,
+          ease: "power1.inOut",
+        },
+        0.2
+      ).to(
+        mascot,
+        {
+          y: -8,
+          repeat: 5,
+          yoyo: true,
+          duration: 0.105,
+          ease: "sine.inOut",
+        },
+        0.2
+      );
+
+      tl.to(
+        pkg,
+        {
+          scale: 0,
+          opacity: 0,
+          duration: 0.22,
+          ease: "power2.in",
+        },
+        1.0
+      );
+
+      tl.to(
+        mascot,
+        {
+          scale: 1.1,
+          y: -4,
+          duration: 0.16,
+          ease: "power2.out",
+        },
+        1.12
+      ).to(mascot, {
+        scale: 1,
+        y: 0,
         duration: 0.2,
         ease: "back.out(2)",
       });
-    }, sectionRef);
+    };
 
-    return () => ctx.revert();
+    const ctx = gsap.context(() => {
+      buildTimeline();
+    }, section);
+
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        buildTimeline();
+        ScrollTrigger.refresh();
+      });
+    });
+
+    ro.observe(stage);
+    ro.observe(route);
+
+    return () => {
+      cancelAnimationFrame(resizeRaf);
+      ro.disconnect();
+      if (tl) {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+      }
+      ctx.revert();
+    };
   }, []);
 
   return (
     <section
       ref={sectionRef}
-      className="relative h-screen overflow-hidden flex items-end"
+      className="relative flex h-dvh w-full items-end overflow-hidden"
     >
-      <div className="absolute left-[2%]  z-10  min-w-[30vw] w-[33vw]">
-        <img src="/svg/warehouse.svg" alt="" className="h-auto w-full" />
-      </div>
-
-      <div className="absolute right-[2%]  z-10 min-w-[30vw] w-[33vw] ">
-        <img src="/svg/home.svg" alt="" className="h-auto w-full " />
-      </div>
-
-      {/* ROUTE */}
-      <svg
-        className="  absolute left-[32%] right-[12%] top-[68%] h-4 "
-        viewBox="0 0 2000 18"
-        fill="none"
-        preserveAspectRatio="none"
-      >
-        <path
-          id="trackingPath"
-          d="M 5 12 H 800"
-          stroke="#37C1FD"
-          strokeWidth="9"
-          strokeDasharray="1 36"
-          strokeLinecap="round"
-        />
-      </svg>
-
       <div
-        ref={packageRef}
-        className="absolute left-[12%] top-[calc(68%-20px)] z-20 w-12 sm:w-16"
+        ref={stageRef}
+        className="relative flex w-full items-end justify-between px-0 pb-2 sm:px-2 lg:px-4"
       >
-        <img src="/svg/package.svg" alt="" className="h-auto w-full " />
-      </div>
+        <div
+          ref={warehouseRef}
+          className="relative z-10 w-[38vw] max-w-135 min-w-30 shrink-0 sm:w-[35vw] md:w-[34vw] lg:w-[33vw] xl:w-[32vw]"
+        >
+          <img
+            src="/svg/warehouse.svg"
+            alt=""
+            className="block h-auto w-full select-none"
+          />
+        </div>
 
-      <div
-        ref={mascotRef}
-        className="absolute left-[12%] top-[calc(48%-24px)] z-30 w-14 sm:w-20"
-      >
-        <img src="/svg/mascot.svg" alt="" className="h-auto w-full" />
+        <div
+          ref={routeRef}
+          aria-hidden="true"
+          className="pointer-events-none z-0 mb-[11vw] flex flex-1 items-center justify-between px-2 sm:mb-[10vw] sm:px-5 lg:mb-[9.5vw] lg:px-8 xl:mb-[8.5vw]"
+        >
+          {Array.from({ length: 9 }).map((_, i) => (
+            <span
+              key={i}
+              className={`size-2 shrink-0 rounded-full bg-[#37C1FD] sm:size-2.5 lg:size-3 ${
+                i > 9 ? "hidden sm:block" : ""
+              }`}
+            />
+          ))}
+        </div>
+
+        <div
+          ref={homeRef}
+          className="relative z-10 w-[38vw] max-w-135 min-w-30 shrink-0 sm:w-[35vw] md:w-[34vw] lg:w-[33vw] xl:w-[32vw]"
+        >
+          <img
+            src="/svg/home.svg"
+            alt=""
+            className="block h-auto w-full select-none"
+          />
+        </div>
+
+        <div
+          ref={packageRef}
+          className="pointer-events-none absolute top-0 left-0 z-20 w-7 will-change-transform sm:w-9 md:w-11 lg:w-16"
+        >
+          <img
+            src="/svg/package.svg"
+            alt=""
+            className="block h-auto w-full select-none"
+          />
+        </div>
+
+        <div
+          ref={mascotRef}
+          className="pointer-events-none absolute top-0 left-0 z-30 w-8 will-change-transform sm:w-10 md:w-12 lg:w-18"
+        >
+          <img
+            src="/svg/mascot.svg"
+            alt=""
+            className="block h-auto w-full select-none"
+          />
+        </div>
       </div>
     </section>
   );
