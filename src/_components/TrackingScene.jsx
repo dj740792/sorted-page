@@ -218,7 +218,7 @@ export default function TrackingScene() {
 
         <div
           ref={packageRef}
-          className="pointer-events-none absolute top-0 left-0 z-20 w-7 will-change-transform sm:w-9 md:w-11 lg:w-16"
+          className="pointer-events-none absolute top-0 left-0 z-20 w-7 will-change-transform sm:w-9 md:w-11 lg:w-14"
         >
           <img
             src="/svg/package.svg"
