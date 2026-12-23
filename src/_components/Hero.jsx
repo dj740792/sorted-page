@@ -72,7 +72,7 @@ export default function Hero() {
 
   const mm = gsap.matchMedia();
 
-  mm.add("(prefers-reduced-motion: no-preference)", () => {
+  mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
     gsap.fromTo(
       container,
       { clipPath: "inset(0% 0% 0% 0% round 74px)" },

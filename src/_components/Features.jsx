@@ -114,9 +114,9 @@ export default function Features() {
     <section
       ref={root}
       id="features"
-      className="mx-auto w-full max-w-6xl px-5 py-20 md:pt-28"
+      className="mx-auto w-full max-w-6xl xl:max-w-[70vw] px-5 py-20 md:pt-28 xl:pt-34"
     >
-      <h2 className="mb-8 text-center text-2xl font-medium tracking-tight md:mb-10 md:text-left">
+      <h2 className="mb-8 text-center text-3xl lg:text-5xl xl:text-7xl font-medium tracking-tight md:mb-10 md:text-left">
         Features
       </h2>
 
