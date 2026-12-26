@@ -24,7 +24,7 @@ const MOBILE_VECTOR_D =
 const STEPS = [
   {
     id: "paste",
-    progress: 0.1,
+    progress: 0.14,
     leftWord: "PASTE",
     rightWord: "ONCE",
     svgSrc: "/svg/paste.svg",
@@ -44,7 +44,7 @@ const STEPS = [
   },
   {
     id: "status",
-    progress: 0.69,
+    progress: 0.78,
     leftWord: "LIVE",
     rightWord: "STATUS",
     svgSrc: "/svg/status.svg",
@@ -54,7 +54,7 @@ const STEPS = [
   },
   {
     id: "share",
-    progress: 0.99,
+    progress: 1,
     leftWord: "SHARE",
     rightWord: "LINK",
     svgSrc: "/svg/shares.svg",
@@ -97,23 +97,27 @@ export default function HowItWorks() {
     const activeBox = isMobile ? MOBILE_VIEWBOX : DESKTOP_VIEWBOX;
     const length = path.getTotalLength();
     const coords = STEPS.map((step) =>
-      path.getPointAtLength(length * step.progress)
+      path.getPointAtLength(length * step.progress),
     );
 
     setAnchors(
       coords.map((pt) => ({
         leftPct: Math.min(82, Math.max(18, (pt.x / activeBox.w) * 100)),
         topPct: (pt.y / activeBox.h) * 100,
-      }))
+      })),
     );
 
     path.style.strokeDasharray = `${length}`;
 
+    let rafId = 0;
+
     const update = () => {
+      rafId = 0;
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 1;
-      const total = rect.height + vh * 0.4;
-      const raw = (vh * 0.8 - rect.top) / total;
+
+      const total = Math.max(1, rect.height * 1.15);
+      const raw = (vh * 0.72 - rect.top) / total;
       const p = Math.min(1, Math.max(0, raw));
 
       path.style.strokeDashoffset = `${length * (1 - p)}`;
@@ -125,31 +129,48 @@ export default function HowItWorks() {
       STEPS.forEach((step, i) => {
         const marker = markerRefs.current[i];
         const card = stepRefs.current[i];
-        const local = Math.min(
+
+       
+        const reveal = Math.min(
           1,
-          Math.max(0, (p - (step.progress - 0.06)) / 0.07)
+          Math.max(0, (p - (step.progress - 0.12)) / 0.12),
         );
 
+        let topFade = 1;
+        if (card) {
+          const cardRect = card.getBoundingClientRect();
+          topFade = Math.min(1, Math.max(0.15, (cardRect.bottom - 72) / 140));
+        }
+
+        const opacity = reveal * topFade;
+
         if (marker) {
-          marker.style.opacity = `${local}`;
-          marker.style.transform = `translate(${coords[i].x}px, ${coords[i].y}px) scale(${0.25 + local * 0.75})`;
+          marker.style.opacity = `${Math.max(0.2, reveal)}`;
+          marker.style.transform = `translate(${coords[i].x}px, ${coords[i].y}px) scale(${0.4 + reveal * 0.6})`;
           marker.style.transformBox = "fill-box";
           marker.style.transformOrigin = "center";
         }
         if (card) {
-          card.style.opacity = `${local}`;
-          card.style.transform = `translate(-50%, -50%) translateY(${(1 - local) * 14}px) scale(${0.95 + local * 0.05})`;
+          card.style.opacity = `${opacity}`;
+          card.style.transform = `translate(-50%, -82%) translateY(${(1 - reveal) * 16}px) scale(${0.97 + reveal * 0.03})`;
         }
       });
     };
 
+    const onScrollOrResize = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(update);
+      }
+    };
+
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
 
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
     };
   }, [isMobile]);
 
@@ -160,9 +181,9 @@ export default function HowItWorks() {
     <section
       ref={sectionRef}
       id="how-it-works"
-      className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 md:px-8 md:py-32 xl:max-w-380 xl:px-12"
+      className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 md:px-8 md:py-32 xl:max-w-380 xl:px-12"
     >
-      <h2 className="mb-12 text-center text-3xl font-bold tracking-tight text-[#37C1FD] md:mb-16 md:text-5xl lg:text-6xl xl:text-7xl">
+      <h2 className="mb-14 text-center text-3xl font-bold tracking-tight text-[#37C1FD] md:mb-20 md:text-5xl lg:text-6xl xl:text-7xl">
         How it works
       </h2>
 
@@ -224,9 +245,9 @@ export default function HowItWorks() {
                 left: `${anchor.leftPct}%`,
                 top: `${anchor.topPct}%`,
               }}
-              className="pointer-events-none absolute z-10 flex w-max max-w-[92vw] -translate-x-1/2 -translate-y-1/2 flex-col items-center"
+              className="pointer-events-none absolute z-30 flex w-max max-w-[92vw] -translate-x-1/2 -translate-y-1/2 flex-col items-center"
             >
-              <div className="flex items-center gap-1.5 sm:gap-3">
+              <div className="flex items-center gap-1.5 rounded-2xl bg-white/90 px-2.5 py-1 backdrop-blur-[2px] sm:gap-3 sm:px-3.5 sm:py-1.5">
                 <span className="text-lg font-extrabold tracking-tight text-[#37C1FD] sm:text-4xl md:text-5xl xl:text-6xl">
                   {step.leftWord}
                 </span>
