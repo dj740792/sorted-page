@@ -64,6 +64,7 @@ export default function HowItWorks() {
   const markerRefs = useRef([]);
   const stepRefs = useRef([]);
   const [anchors, setAnchors] = useState([]);
+  const [strokeWidth, setStrokeWidth] = useState(16);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -85,7 +86,14 @@ export default function HowItWorks() {
 
     path.style.strokeDasharray = `${length}`;
 
+    const syncStroke = () => {
+      const nextWidth = window.innerWidth >= 1280 ? 24 : 16;
+      setStrokeWidth((prev) => (prev === nextWidth ? prev : nextWidth));
+    };
+
     const update = () => {
+      syncStroke();
+
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       const total = rect.height + vh * 0.4;
@@ -133,13 +141,13 @@ export default function HowItWorks() {
     <section
       ref={sectionRef}
       id="how-it-works"
-      className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 md:px-8 md:py-32"
+      className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 md:px-8 md:py-32 xl:max-w-380 xl:px-12"
     >
       <h2 className="mb-12 text-center text-3xl font-bold tracking-tight text-[#37C1FD] md:mb-16 md:text-5xl lg:text-6xl xl:text-7xl">
         How it works
       </h2>
 
-      <div className="relative mx-auto w-full max-w-240">
+      <div className="relative mx-auto w-full max-w-240 xl:max-w-7xl">
         <svg
           viewBox={`0 0 ${VIEWBOX_W} ${VIEWBOX_H}`}
           fill="none"
@@ -148,7 +156,7 @@ export default function HowItWorks() {
           <path
             d={VECTOR_38_D}
             stroke="#EBF4FF"
-            strokeWidth="16"
+            strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -157,7 +165,7 @@ export default function HowItWorks() {
             ref={pathRef}
             d={VECTOR_38_D}
             stroke="#37C1FD"
-            strokeWidth="16"
+            strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -200,23 +208,23 @@ export default function HowItWorks() {
               className="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
             >
               <div className="flex items-center gap-1.5 sm:gap-3">
-                <span className="text-xl font-extrabold tracking-tight text-[#37C1FD] sm:text-4xl md:text-5xl">
+                <span className="text-xl font-extrabold tracking-tight text-[#37C1FD] sm:text-4xl md:text-5xl xl:text-6xl">
                   {step.leftWord}
                 </span>
 
                 <img
                   src={step.svgSrc}
                   alt={`${step.leftWord} ${step.rightWord}`}
-                  className="h-12 w-12 shrink-0 object-contain sm:h-20 sm:w-20 md:h-24 md:w-24"
+                  className="h-12 w-12 shrink-0 object-contain sm:h-20 sm:w-20 md:h-24 md:w-24 xl:h-28 xl:w-28"
                 />
 
-                <span className="text-xl font-extrabold tracking-tight text-[#37C1FD] sm:text-4xl md:text-5xl">
+                <span className="text-xl font-extrabold tracking-tight text-[#37C1FD] sm:text-4xl md:text-5xl xl:text-6xl">
                   {step.rightWord}
                 </span>
               </div>
 
               <div
-                className={`-mt-2 max-w-[190px] rounded-full border-[1.5px] border-[#37C1FD] bg-white px-3.5 py-1.5 text-left text-[10px] font-medium leading-snug text-[#37C1FD] shadow-sm sm:-mt-3 sm:max-w-[270px] sm:px-5 sm:py-2.5 sm:text-xs ${step.tilt} ${step.pillShift}`}
+                className={`-mt-2 max-w-47.5 rounded-full border-[1.5px] border-[#37C1FD] bg-white px-3.5 py-1.5 text-left text-[10px] font-medium leading-snug text-[#37C1FD] shadow-sm sm:-mt-3 sm:max-w-67.5 sm:px-5 sm:py-2.5 sm:text-xs xl:max-w-77.5 xl:text-sm ${step.tilt} ${step.pillShift}`}
               >
                 {step.text}
               </div>

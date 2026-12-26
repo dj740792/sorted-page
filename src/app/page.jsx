@@ -1,5 +1,6 @@
 import FaqSection from "@/_components/FaqSection";
 import Features from "@/_components/Features";
+import FooterReveal from "@/_components/Footer";
 import Hero from "@/_components/Hero";
 import HowItWorks from "@/_components/HowItWorks";
 import Navbar from "@/_components/Navbar";
@@ -15,6 +16,7 @@ export default function page() {
         <Features />
         <HowItWorks />
         <FaqSection />
+        <FooterReveal />
         <div />
       </main>
     </>
