@@ -25,16 +25,21 @@ export default function About() {
 
     if (!section || !stage || !route || !pkg || !mascot) return;
 
-    let lastWidth = 0;
+    let ctx;
+    let rafId = 0;
+    let cancelled = false;
 
-    const mm = gsap.matchMedia();
+    const build = () => {
+      if (cancelled) return;
 
-    const setup = (isDesktop) => {
-      const ctx = gsap.context(() => {
+      ctx?.revert();
+      ctx = gsap.context(() => {
         const stageRect = stage.getBoundingClientRect();
         const routeRect = route.getBoundingClientRect();
         const pkgRect = pkg.getBoundingClientRect();
         const mascotRect = mascot.getBoundingClientRect();
+
+        if (!routeRect.width) return;
 
         const startX = routeRect.left - stageRect.left - pkgRect.width * 0.25;
         const endX = routeRect.right - stageRect.left - pkgRect.width * 0.75;
@@ -52,7 +57,7 @@ export default function About() {
         const mascotTravel = Math.max(48, mascotEndX - mascotStartX);
 
         const scrollDistance = Math.round(
-          gsap.utils.clamp(360, 820, window.innerHeight * 0.8)
+          gsap.utils.clamp(380, 900, window.innerHeight * 0.85)
         );
 
         gsap.set(pkg, {
@@ -79,11 +84,11 @@ export default function About() {
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: isDesktop ? `+=${scrollDistance}` : "+=420",
-            scrub: isDesktop ? 0.8 : 0.4,
-            pin: isDesktop,
-            pinSpacing: isDesktop,
-            anticipatePin: isDesktop ? 1 : 0,
+            end: `+=${scrollDistance}`,
+            scrub: 0.7,
+            pin: true,
+            pinSpacing: true,
+            anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });
@@ -124,42 +129,54 @@ export default function About() {
         });
       }, section);
 
-      return ctx;
+      ScrollTrigger.refresh();
     };
 
-    let activeCtx;
+    const imgs = Array.from(section.querySelectorAll("img"));
+    const pending = imgs.filter((img) => !img.complete);
 
-    mm.add("(min-width: 768px)", () => {
-      activeCtx = setup(true);
-      return () => activeCtx?.revert();
-    });
+    const scheduleBuild = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(build);
+    };
 
-    mm.add("(max-width: 767px)", () => {
-      activeCtx = setup(false);
-      return () => activeCtx?.revert();
-    });
+    if (pending.length === 0) {
+      scheduleBuild();
+    } else {
+      let remaining = pending.length;
+      const onAssetReady = () => {
+        remaining -= 1;
+        if (remaining <= 0) scheduleBuild();
+      };
+      pending.forEach((img) => {
+        img.addEventListener("load", onAssetReady, { once: true });
+        img.addEventListener("error", onAssetReady, { once: true });
+      });
+      scheduleBuild();
+    }
 
-    // Only rebuild on actual horizontal width changes (ignores mobile URL bar height changes)
+    let lastWidth = window.innerWidth;
     const onResize = () => {
       const w = window.innerWidth;
       if (Math.abs(w - lastWidth) < 2) return;
       lastWidth = w;
-      ScrollTrigger.refresh();
+      scheduleBuild();
     };
 
-    lastWidth = window.innerWidth;
     window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onResize);
-      mm.revert();
+      ctx?.revert();
     };
   }, []);
 
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-[420px] w-full items-end overflow-x-clip md:h-screen"
+      className="relative flex h-[100svh] w-full items-end"
     >
       <div
         ref={stageRef}
