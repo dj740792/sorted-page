@@ -48,68 +48,42 @@ const cards = [
 export default function Features() {
   const root = useRef(null);
 
-  useGSAP(
+   useGSAP(
     () => {
       const cardEls = gsap.utils.toArray("article");
 
-      // People who prefer less motion just see the cards, no animation
+      // People who prefer less motion just see the cards
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         gsap.set(cardEls, { visibility: "visible" });
         return;
       }
 
-      // Starting poses (the cards are hidden by the "invisible" class until they pop)
-      cardEls.forEach((card) => {
-        // the card starts small and low, anchored to its bottom edge
-        gsap.set(card, { scale: 0.6, yPercent: 20, transformOrigin: "50% 100%" });
-        // the illustration starts below the card's floor (the card's overflow hides it)
-        gsap.set(card.querySelector("img"), { yPercent: 45, scale: 0.8, transformOrigin: "50% 100%" });
-        // title and text start a little low
-        gsap.set(card.querySelectorAll("h3, p"), { y: 18 });
-      });
+      // Starting poses: each card is small and low, the picture is below the card's floor
+      gsap.set(cardEls, { scale: 0.6, yPercent: 20, transformOrigin: "50% 100%" });
+      gsap.set("article img", { yPercent: 45, scale: 0.8, transformOrigin: "50% 100%" });
+      gsap.set("article h3, article p", { y: 18 });
 
-      // One card's pop. No opacity animation anywhere: things grow and land.
-      function pop(card, delay) {
-        gsap
-          .timeline({
-            delay,
-            defaults: { ease: "power3.out" },
-            onComplete: () => gsap.set(card, { clearProps: "transform" }),
-          })
-          .set(card, { visibility: "visible" }, 0)
-          // the card springs up with a small overshoot
-          .to(card, { scale: 1, yPercent: 0, duration: 0.8, ease: "back.out(1.6)" }, 0)
-          // the illustration pops up from the floor a beat later, with more bounce
-          .to(card.querySelector("img"), { yPercent: 0, scale: 1, duration: 0.8, ease: "back.out(2)" }, 0.18)
-          // the text settles into place
-          .to(card.querySelectorAll("h3, p"), { y: 0, duration: 0.6, stagger: 0.07 }, 0.12);
-      }
-
-      // Where a card sits on the page, ignoring the scale and offset we apply for the pop.
-      // (ScrollTrigger would otherwise measure the shrunken card and fire too late.)
-      const pageTop = (el) => {
-        let y = 0;
-        for (let n = el; n; n = n.offsetParent) y += n.offsetTop;
-        return y;
-      };
-
-      // Pop each card once its middle passes 80% of the way down the screen,
-      // so the whole card is visible while it animates.
-      // Cards that arrive together (a grid row) pop one after another.
+      // When cards reach the screen, pop them up one after another.
+      // "clamp" makes sure the last row still pops even if the page ends before the line.
       ScrollTrigger.batch(cardEls, {
-        start: (self) =>
-          Math.min(
-            pageTop(self.trigger) + self.trigger.offsetHeight / 2 - window.innerHeight * 0.8,
-            ScrollTrigger.maxScroll(window) - 2 // never wait for a line the page can't reach
-          ),
-        end: "max",
+        start: "clamp(top 75%)",
         once: true,
-        onEnter: (batch) => batch.forEach((card, i) => pop(card, i * 0.1)),
+        onEnter: (cards) => {
+          gsap.set(cards, { visibility: "visible" });
+          gsap.to(cards, { scale: 1, yPercent: 0, duration: 0.8, ease: "back.out(1.6)", stagger: 0.1 });
+          gsap.to(
+            cards.map((card) => card.querySelector("img")),
+            { scale: 1, yPercent: 0, duration: 0.8, ease: "back.out(2)", stagger: 0.1, delay: 0.18 }
+          );
+          gsap.to(
+            cards.flatMap((card) => [...card.querySelectorAll("h3, p")]),
+            { y: 0, duration: 0.6, ease: "power3.out", stagger: 0.04, delay: 0.12 }
+          );
+        },
       });
     },
     { scope: root }
   );
-
   return (
     <section
       ref={root}

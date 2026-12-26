@@ -1,10 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MotionPathPlugin } from "gsap/MotionPathPlugin";
-gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 
 const VIEWBOX_W = 760;
 const VIEWBOX_H = 1080;
@@ -22,115 +18,44 @@ const STEPS = [
   {
     id: "paste",
     progress: 0.22,
-    place: "left",
-    title: "Paste your tracking numbers",
-    text: "Drop in links or IDs from any store—one order or a whole batch.",
-    icon: "paste",
+    leftWord: "PASTE",
+    rightWord: "ONCE",
+    svgSrc: "/svg/paste.svg",
+    tilt: "-rotate-2",
+    pillShift: "translate-x-10 sm:translate-x-16",
+    text: "Drop in tracking links or IDs from any store—one order or a whole batch.",
   },
   {
     id: "match",
     progress: 0.48,
-    place: "left",
-    title: "Trace matches the carrier",
-    text: "Detects the courier and stitches every scan into one timeline.",
-    icon: "carrier",
+    leftWord: "AUTO",
+    rightWord: "MATCH",
+    svgSrc: "/svg/carrier.svg",
+    tilt: "rotate-2",
+    pillShift: "-translate-x-10 sm:-translate-x-16",
+    text: "Detects the courier and stitches every scan into one clean timeline.",
   },
   {
     id: "status",
     progress: 0.72,
-    place: "right",
-    title: "See live status & ETAs",
+    leftWord: "LIVE",
+    rightWord: "STATUS",
+    svgSrc: "/svg/status.svg",
+    tilt: "-rotate-2",
+    pillShift: "translate-x-10 sm:translate-x-16",
     text: "Catch hub handoffs, customs holds, and early delays in one view.",
-    icon: "status",
   },
   {
     id: "share",
     progress: 0.96,
-    place: "right",
-    title: "Share one link",
+    leftWord: "SHARE",
+    rightWord: "LINK",
+    svgSrc: "/svg/shares.svg",
+    tilt: "rotate-2",
+    pillShift: "-translate-x-10 sm:-translate-x-16",
     text: "Send a clean status page whenever someone asks for an ETA.",
-    icon: "share",
   },
 ];
-
-function StepArt({ type }) {
-  switch (type) {
-    case "paste":
-      return (
-        <svg
-          viewBox="0 0 84 60"
-          className="h-9 w-auto shrink-0 sm:h-11"
-          fill="none"
-        >
-          <rect x="6" y="10" width="44" height="42" rx="11" fill="#EBF4FF" />
-          <rect x="14" y="20" width="28" height="7" rx="3.5" fill="#37C1FD" />
-          <rect x="14" y="32" width="20" height="6" rx="3" fill="#C8DCFF" />
-          <circle cx="64" cy="24" r="12" fill="#37C1FD" />
-          <path
-            d="M64 19V29M59 24H69"
-            stroke="#FFFFFF"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-        </svg>
-      );
-    case "carrier":
-      return (
-        <svg
-          viewBox="0 0 84 60"
-          className="h-9 w-auto shrink-0 sm:h-11"
-          fill="none"
-        >
-          <rect x="8" y="16" width="46" height="28" rx="9" fill="#37C1FD" />
-          <rect x="54" y="24" width="20" height="20" rx="6" fill="#C8DCFF" />
-          <circle cx="24" cy="46" r="6" fill="#EBF4FF" />
-          <circle cx="62" cy="46" r="6" fill="#EBF4FF" />
-          <rect x="16" y="24" width="22" height="5" rx="2.5" fill="#FFFFFF" />
-        </svg>
-      );
-    case "status":
-      return (
-        <svg
-          viewBox="0 0 84 60"
-          className="h-9 w-auto shrink-0 sm:h-11"
-          fill="none"
-        >
-          <rect x="8" y="25" width="68" height="10" rx="5" fill="#EBF4FF" />
-          <rect x="8" y="25" width="48" height="10" rx="5" fill="#37C1FD" />
-          <circle
-            cx="20"
-            cy="30"
-            r="8"
-            fill="#FFFFFF"
-            stroke="#37C1FD"
-            strokeWidth="3.5"
-          />
-          <circle cx="56" cy="30" r="9" fill="#37C1FD" />
-          <circle cx="56" cy="30" r="3.5" fill="#FFFFFF" />
-        </svg>
-      );
-    default:
-      return (
-        <svg
-          viewBox="0 0 84 60"
-          className="h-9 w-auto shrink-0 sm:h-11"
-          fill="none"
-        >
-          <rect x="10" y="14" width="52" height="32" rx="16" fill="#EBF4FF" />
-          <circle cx="26" cy="30" r="7" fill="#37C1FD" />
-          <rect x="38" y="27" width="18" height="6" rx="3" fill="#C8DCFF" />
-          <circle cx="68" cy="20" r="8" fill="#37C1FD" />
-          <path
-            d="M65.5 20L67.5 22L71 18"
-            stroke="#FFFFFF"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      );
-  }
-}
 
 export default function HowItWorks() {
   const sectionRef = useRef(null);
@@ -148,117 +73,59 @@ export default function HowItWorks() {
 
     const length = path.getTotalLength();
     const coords = STEPS.map((step) =>
-      path.getPointAtLength(length * step.progress),
+      path.getPointAtLength(length * step.progress)
     );
+
     setAnchors(
       coords.map((pt) => ({
         leftPct: (pt.x / VIEWBOX_W) * 100,
         topPct: (pt.y / VIEWBOX_H) * 100,
-      })),
+      }))
     );
 
-    const ctx = gsap.context(() => {
-      gsap.set(path, {
-        strokeDasharray: length,
-        strokeDashoffset: length,
-      });
+    path.style.strokeDasharray = `${length}`;
 
-      gsap.set(mascot, {
-        x: coords[0]?.x ?? 0,
-        y: coords[0]?.y ?? 0,
-        transformOrigin: "50% 50%",
-      });
-      markerRefs.current.forEach((el, i) => {
-        if (!el || !coords[i]) return;
-        gsap.set(el, {
-          x: coords[i].x,
-          y: coords[i].y,
-          autoAlpha: 0,
-          scale: 0.25,
-          transformOrigin: "50% 50%",
-        });
-      });
-      stepRefs.current.forEach((el) => {
-        if (!el) return;
-        gsap.set(el, { autoAlpha: 0, y: 12, scale: 0.96 });
-      });
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "top 82%",
-          end: "bottom 85%",
-          scrub: 0.6,
-          invalidateOnRefresh: true,
-        },
-      });
-      tl.fromTo(
-        path,
-        { strokeDashoffset: length },
-        {
-          strokeDashoffset: 0,
-          ease: "none",
-          duration: 1,
-          immediateRender: false,
-        },
-        0,
-      );
-      tl.to(
-        mascot,
-        {
-          motionPath: {
-            path,
-            align: path,
-            alignOrigin: [0.5, 0.5],
-            autoRotate: false,
-          },
-          ease: "none",
-          duration: 1,
-          immediateRender: false,
-        },
-        0,
-      );
+    const update = () => {
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const total = rect.height + vh * 0.4;
+      const raw = (vh * 0.8 - rect.top) / total;
+      const p = Math.min(1, Math.max(0, raw));
+
+      path.style.strokeDashoffset = `${length * (1 - p)}`;
+
+      const pt = path.getPointAtLength(length * p);
+      mascot.setAttribute("x", `${pt.x - 25}`);
+      mascot.setAttribute("y", `${pt.y - 25}`);
 
       STEPS.forEach((step, i) => {
-        const at = Math.max(0, step.progress - 0.02);
         const marker = markerRefs.current[i];
         const card = stepRefs.current[i];
+        const local = Math.min(
+          1,
+          Math.max(0, (p - (step.progress - 0.06)) / 0.07)
+        );
 
         if (marker) {
-          tl.fromTo(
-            marker,
-            { autoAlpha: 0, scale: 0.25 },
-            {
-              autoAlpha: 1,
-              scale: 1,
-              duration: 0.05,
-              ease: "back.out(2.4)",
-              immediateRender: false,
-            },
-            at,
-          );
+          marker.style.opacity = `${local}`;
+          marker.style.transform = `translate(${coords[i].x}px, ${coords[i].y}px) scale(${0.25 + local * 0.75})`;
+          marker.style.transformBox = "fill-box";
+          marker.style.transformOrigin = "center";
         }
         if (card) {
-          tl.fromTo(
-            card,
-            { autoAlpha: 0, y: 12, scale: 0.96 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.09,
-              ease: "power2.out",
-              immediateRender: false,
-            },
-            at,
-          );
+          card.style.opacity = `${local}`;
+          card.style.transform = `translate(-50%, -50%) translateY(${(1 - local) * 14}px) scale(${0.95 + local * 0.05})`;
         }
       });
-    }, section);
+    };
 
-    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+
     return () => {
-      cancelAnimationFrame(raf);
-      ctx.revert();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
     };
   }, []);
 
@@ -266,13 +133,13 @@ export default function HowItWorks() {
     <section
       ref={sectionRef}
       id="how-it-works"
-      className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 md:px-8 md:py-32 flex justify-center"
+      className="mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 md:px-8 md:py-32"
     >
-      <h2 className="mb-12 text-center text-3xl  tracking-tight text-[#37C1FD] md:mb-16 md:text-left md:text-5xl lg:text-6xl xl:text-7xl font-bold">
+      <h2 className="mb-12 text-center text-3xl font-bold tracking-tight text-[#37C1FD] md:mb-16 md:text-5xl lg:text-6xl xl:text-7xl">
         How it works
       </h2>
 
-      <div className="relative mx-auto w-full max-w-[960px]">
+      <div className="relative mx-auto w-full max-w-240">
         <svg
           viewBox={`0 0 ${VIEWBOX_W} ${VIEWBOX_H}`}
           fill="none"
@@ -294,7 +161,6 @@ export default function HowItWorks() {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-
 
           {STEPS.map((step, i) => (
             <g
@@ -321,8 +187,6 @@ export default function HowItWorks() {
           const anchor = anchors[i];
           if (!anchor) return null;
 
-          const isLeft = step.place === "left";
-
           return (
             <div
               key={step.id}
@@ -333,20 +197,28 @@ export default function HowItWorks() {
                 left: `${anchor.leftPct}%`,
                 top: `${anchor.topPct}%`,
               }}
-              className={`absolute z-10 flex w-[155px] -translate-y-1/2 items-start gap-2 sm:w-[215px] sm:gap-3 md:w-[270px] ${
-                isLeft
-                  ? "ml-5 flex-row text-left sm:ml-7"
-                  : "-translate-x-[calc(100%+20px)] flex-row-reverse text-right sm:-translate-x-[calc(100%+28px)]"
-              }`}
+              className="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
             >
-              <StepArt type={step.icon} />
-              <div>
-                <h3 className="text-xs font-medium leading-tight tracking-tight text-[#1a1a1a] sm:text-base md:text-lg">
-                  {step.title}
-                </h3>
-                <p className="mt-0.5 hidden text-xs leading-relaxed text-black/55 sm:block md:text-sm">
-                  {step.text}
-                </p>
+              <div className="flex items-center gap-1.5 sm:gap-3">
+                <span className="text-xl font-extrabold tracking-tight text-[#37C1FD] sm:text-4xl md:text-5xl">
+                  {step.leftWord}
+                </span>
+
+                <img
+                  src={step.svgSrc}
+                  alt={`${step.leftWord} ${step.rightWord}`}
+                  className="h-12 w-12 shrink-0 object-contain sm:h-20 sm:w-20 md:h-24 md:w-24"
+                />
+
+                <span className="text-xl font-extrabold tracking-tight text-[#37C1FD] sm:text-4xl md:text-5xl">
+                  {step.rightWord}
+                </span>
+              </div>
+
+              <div
+                className={`-mt-2 max-w-[190px] rounded-full border-[1.5px] border-[#37C1FD] bg-white px-3.5 py-1.5 text-left text-[10px] font-medium leading-snug text-[#37C1FD] shadow-sm sm:-mt-3 sm:max-w-[270px] sm:px-5 sm:py-2.5 sm:text-xs ${step.tilt} ${step.pillShift}`}
+              >
+                {step.text}
               </div>
             </div>
           );
