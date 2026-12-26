@@ -12,7 +12,7 @@ export default function page() {
       <Navbar />
       <main id="main">
         <Hero />
-        <TrackingScene />
+        {/* <TrackingScene /> */}
         <Features />
         <HowItWorks />
         <FaqSection />
