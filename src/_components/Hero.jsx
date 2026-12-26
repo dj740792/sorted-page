@@ -95,15 +95,15 @@ export default function Hero() {
   return (
     <section className="min-h-screen overflow-hidden  px-5">
       <div className="mx-auto flex max-w-7xl flex-col items-center pt-32 text-center sm:pt-36 lg:pt-30 xl:pt-30 ">
-        <h1 className="text-[clamp(5rem,12vw,6rem)] leading-[0.9] tracking-[-0.015em] text-[#494949]">
+        <h1 className="text-[clamp(5rem,12vw,6rem)] leading-[0.9] tracking-[-0.015em] text-[#37C1FD]">
           <span className="block uppercase">Lost in transit?</span>
 
-          <span className="mt-1 block text-[#212121] uppercase ml-[12%]">
+          <span className="mt-1 block text-[#39b2e6] uppercase ml-[12%]">
             not anymore.
           </span>
         </h1>
 
-        <p className="mt-6 max-w-lg text-base leading-relaxed text-[#494949] sm:text-lg">
+        <p className="mt-6 max-w-lg text-base leading-relaxed text-[#37C1FD] sm:text-lg">
           Trace keeps you in the loop from pickup to delivery.
         </p>
 

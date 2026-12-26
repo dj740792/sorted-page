@@ -52,21 +52,20 @@ export default function Features() {
     () => {
       const cardEls = gsap.utils.toArray("article");
 
-      // People who prefer less motion just see the cards
+
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         gsap.set(cardEls, { visibility: "visible" });
         return;
       }
 
-      // Starting poses: each card is small and low, the picture is below the card's floor
+
       gsap.set(cardEls, { scale: 0.6, yPercent: 20, transformOrigin: "50% 100%" });
       gsap.set("article img", { yPercent: 45, scale: 0.8, transformOrigin: "50% 100%" });
       gsap.set("article h3, article p", { y: 18 });
 
-      // When cards reach the screen, pop them up one after another.
-      // "clamp" makes sure the last row still pops even if the page ends before the line.
+
       ScrollTrigger.batch(cardEls, {
-        start: "clamp(top 75%)",
+        start: "clamp(top 95%)",
         once: true,
         onEnter: (cards) => {
           gsap.set(cards, { visibility: "visible" });

@@ -17,7 +17,7 @@ const VECTOR_38_D =
 const STEPS = [
   {
     id: "paste",
-    progress: 0.22,
+    progress: 0.1,
     leftWord: "PASTE",
     rightWord: "ONCE",
     svgSrc: "/svg/paste.svg",
@@ -27,7 +27,7 @@ const STEPS = [
   },
   {
     id: "match",
-    progress: 0.48,
+    progress: 0.42,
     leftWord: "AUTO",
     rightWord: "MATCH",
     svgSrc: "/svg/carrier.svg",
@@ -37,7 +37,7 @@ const STEPS = [
   },
   {
     id: "status",
-    progress: 0.72,
+    progress: 0.69,
     leftWord: "LIVE",
     rightWord: "STATUS",
     svgSrc: "/svg/status.svg",
@@ -47,7 +47,7 @@ const STEPS = [
   },
   {
     id: "share",
-    progress: 0.96,
+    progress: 0.99,
     leftWord: "SHARE",
     rightWord: "LINK",
     svgSrc: "/svg/shares.svg",

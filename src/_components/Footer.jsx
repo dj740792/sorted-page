@@ -81,9 +81,9 @@ export default function FooterReveal() {
   return (
     <footer
       ref={footerRef}
-      className="w-full px-4 pt-8 pb-10 sm:px-6 md:px-8 md:pt-12 md:pb-14 xl:px-9"
+      className="w-full px-4 pt- pb-6 sm:px-6 md:px-8 md:pt-12 md:pb-5 xl:px-6"
     >
-      <div className="mx-auto w-full  xl:max-w-[90vw]">
+      <div className="mx-auto w-full xl:max-w-[90vw]">
         <div
           ref={scaleRef}
           className="overflow-hidden rounded-3xl bg-[#37C1FD] text-white shadow-sm"

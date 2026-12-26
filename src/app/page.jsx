@@ -4,7 +4,7 @@ import FooterReveal from "@/_components/Footer";
 import Hero from "@/_components/Hero";
 import HowItWorks from "@/_components/HowItWorks";
 import Navbar from "@/_components/Navbar";
-import TrackingScene from "@/_components/TrackingScene";
+import About from "@/_components/About";
 
 export default function page() {
   return (
@@ -12,7 +12,7 @@ export default function page() {
       <Navbar />
       <main id="main">
         <Hero />
-        {/* <TrackingScene /> */}
+        <About />
         <Features />
         <HowItWorks />
         <FaqSection />
