@@ -9,6 +9,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 
 export default function About() {
   const sectionRef = useRef(null);
+  const copyRef = useRef(null);
   const stageRef = useRef(null);
   const warehouseRef = useRef(null);
   const homeRef = useRef(null);
@@ -18,12 +19,13 @@ export default function About() {
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
+    const copy = copyRef.current;
     const stage = stageRef.current;
     const route = routeRef.current;
     const pkg = packageRef.current;
     const mascot = mascotRef.current;
 
-    if (!section || !stage || !route || !pkg || !mascot) return;
+    if (!section || !copy || !stage || !route || !pkg || !mascot) return;
 
     let ctx;
     let rafId = 0;
@@ -57,7 +59,7 @@ export default function About() {
         const mascotTravel = Math.max(48, mascotEndX - mascotStartX);
 
         const scrollDistance = Math.round(
-          gsap.utils.clamp(380, 900, window.innerHeight * 0.85)
+          gsap.utils.clamp(560, 1150, window.innerHeight * 1.15)
         );
 
         gsap.set(pkg, {
@@ -78,6 +80,11 @@ export default function About() {
           scale: 1,
           opacity: 1,
           transformOrigin: "50% 50%",
+        });
+
+        gsap.set(copy, {
+          opacity: 0,
+          y: 28,
         });
 
         const tl = gsap.timeline({
@@ -127,6 +134,18 @@ export default function About() {
           duration: 0.2,
           ease: "back.out(2)",
         });
+
+        // Reveal the company story right after delivery finishes
+        tl.to(
+          copy,
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.55,
+            ease: "power2.out",
+          },
+          1.32
+        );
       }, section);
 
       ScrollTrigger.refresh();
@@ -176,8 +195,27 @@ export default function About() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex h-[100svh] w-full items-end"
+      id="about"
+      className="relative flex h-[100svh] w-full flex-col justify-between overflow-hidden pt-20 sm:pt-24"
     >
+      <div
+        ref={copyRef}
+        className="mx-auto flex max-w-2xl flex-col items-center px-5 text-center sm:max-w-3xl sm:px-8"
+      >
+        <span className="text-xs font-semibold tracking-[0.2em] text-[#37C1FD]/80 uppercase sm:text-sm">
+          About Trace
+        </span>
+        <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#37C1FD] sm:text-4xl md:text-5xl xl:text-6xl">
+          Every handoff, in one calm line.
+        </h2>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#37C1FD]/85 sm:text-base md:text-lg">
+          Trace turns messy carrier emails and scattered tracking IDs into a
+          single timeline. Paste once to auto-match couriers, catch customs or
+          hub delays early, and share one clean status link from warehouse to
+          doorstep.
+        </p>
+      </div>
+
       <div
         ref={stageRef}
         className="relative flex w-full items-end justify-between px-0 pb-2 sm:px-2 lg:px-4"

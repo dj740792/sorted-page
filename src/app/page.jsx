@@ -5,6 +5,7 @@ import Hero from "@/_components/Hero";
 import HowItWorks from "@/_components/HowItWorks";
 import Navbar from "@/_components/Navbar";
 import About from "@/_components/About";
+import PricingCard from "@/_components/Pricing";
 
 export default function page() {
   return (
@@ -15,6 +16,7 @@ export default function page() {
         <About />
         <Features />
         <HowItWorks />
+        <PricingCard />
         <FaqSection />
         <FooterReveal />
         <div />

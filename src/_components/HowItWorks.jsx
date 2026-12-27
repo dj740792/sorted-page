@@ -116,8 +116,8 @@ export default function HowItWorks() {
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight || 1;
 
-      const total = Math.max(1, rect.height * 1.15);
-      const raw = (vh * 0.72 - rect.top) / total;
+      const total = Math.max(1, rect.height * 1);
+      const raw = (vh * 0.80 - rect.top) / total;
       const p = Math.min(1, Math.max(0, raw));
 
       path.style.strokeDashoffset = `${length * (1 - p)}`;
