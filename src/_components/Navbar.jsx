@@ -52,6 +52,7 @@ function MenuDots({ dotsRef, className = "" }) {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const headerRef = useRef(null);
   const root = useRef(null);
   const button = useRef(null);
   const dots = useRef(null);
@@ -59,6 +60,10 @@ export default function Navbar() {
   const closeTimer = useRef(null);
   const lastPointer = useRef("mouse");
   const isFirstRender = useRef(true);
+  const hiddenRef = useRef(false);
+  const openRef = useRef(false);
+
+  openRef.current = open;
 
   function openNow() {
     clearTimeout(closeTimer.current);
@@ -92,6 +97,65 @@ export default function Navbar() {
   }, [open]);
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
+
+
+  useGSAP(
+    () => {
+      const header = headerRef.current;
+      if (!header) return;
+
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      let lastY = window.scrollY;
+      let ticking = false;
+
+      const setHidden = (nextHidden) => {
+        if (nextHidden === hiddenRef.current) return;
+        hiddenRef.current = nextHidden;
+
+        if (nextHidden && openRef.current) {
+          clearTimeout(closeTimer.current);
+          setOpen(false);
+        }
+
+        gsap.to(header, {
+          yPercent: nextHidden ? -115 : 0,
+          autoAlpha: nextHidden ? 0 : 1,
+          duration: reduced ? 0 : nextHidden ? 0.28 : 0.34,
+          ease: nextHidden ? "power2.in" : "power3.out",
+          overwrite: "auto",
+        });
+      };
+
+      const update = () => {
+        ticking = false;
+        const y = Math.max(0, window.scrollY);
+        const delta = y - lastY;
+
+        if (y <= 72) {
+          setHidden(false);
+        } else if (delta > 8 && !openRef.current) {
+          setHidden(true);
+        } else if (delta < -6) {
+          setHidden(false);
+        }
+
+        lastY = y;
+      };
+
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      };
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      return () => window.removeEventListener("scroll", onScroll);
+    },
+    { scope: headerRef }
+  );
 
   useGSAP(
     () => {
@@ -202,7 +266,10 @@ export default function Navbar() {
   );
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-5 pt-4 lg:px-12">
+    <header
+      ref={headerRef}
+      className="fixed inset-x-0 top-0 z-50 px-5 pt-4 will-change-transform lg:px-12"
+    >
       <nav
         ref={root}
         aria-label="Main"

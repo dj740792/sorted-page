@@ -156,7 +156,7 @@ export default function FooterReveal() {
       <div className="mx-auto w-full xl:max-w-[90vw]">
         <div
           ref={scaleRef}
-          className="overflow-hidden rounded-t-[54px] bg-[#37C1FD] text-white shadow-sm"
+          className="overflow-hidden rounded-t-2xl lg:rounded-t-[54px] bg-[#37C1FD] text-white shadow-sm"
         >
           <div className="px-6 pt-10 pb-8 sm:px-10 sm:pt-12 md:px-12 xl:px-16 xl:pt-14">
             <div className="flex flex-col justify-between gap-10 border-b border-white/25 pb-10 md:flex-row md:items-start xl:gap-16">
