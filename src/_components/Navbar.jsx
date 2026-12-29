@@ -275,15 +275,16 @@ export default function Navbar() {
         aria-label="Main"
         className="mx-auto flex h-14 items-center justify-between"
       >
-        <Link href="#main" className="relative block shrink-0">
+        <Link href="#main" className="relative flex items-center shrink-0 ">
           <Image
             src="/logo.svg"
             alt="trace"
-            width={50}
-            height={50}
+            width={40}
+            height={40}
             priority
             className="h-10 w-auto lg:h-11 xl:h-12"
           />
+          <h1 className="text-[#0F2942] font-[anton] text-xl xl:text-2xl self-end">Trace</h1>
         </Link>
 
         <div

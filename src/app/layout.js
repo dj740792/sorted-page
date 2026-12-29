@@ -1,4 +1,4 @@
-import { DM_Sans, Geist_Mono, Titan_One } from "next/font/google";
+import { DM_Sans, Geist_Mono, Anton } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/_components/SmoothScroll";
 
@@ -10,7 +10,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
 });
-const titanOne = Titan_One({
+const anton = Anton({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-titan-one",
@@ -28,7 +28,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${geistMono.variable} ${titanOne.variable}`}>
+    <html lang="en" className={`${dmSans.variable} ${geistMono.variable} ${anton.variable}`}>
       <body>
         <SmoothScroll>{children}</SmoothScroll>
       </body>
