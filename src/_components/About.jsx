@@ -135,7 +135,6 @@ export default function About() {
           ease: "back.out(2)",
         });
 
-        // Reveal the company story right after delivery finishes
         tl.to(
           copy,
           {
@@ -196,7 +195,7 @@ export default function About() {
     <section
       ref={sectionRef}
       id="about"
-      className="relative flex h-[100svh] w-full flex-col justify-between overflow-hidden pt-20 sm:pt-24"
+      className="relative flex h-svh w-full flex-col justify-between overflow-hidden pt-20 sm:pt-24"
     >
       <div
         ref={copyRef}
@@ -239,7 +238,7 @@ export default function About() {
           {Array.from({ length: 9 }).map((_, i) => (
             <span
               key={i}
-              className="size-1.5 shrink-0 rounded-full bg-[#37C1FD] sm:size-2.5 lg:size-3"
+              className="size-1.5 shrink-0 rounded-full bg-[#37C1FD] sm:size-2.5 lg:size-3 hidden"
             />
           ))}
         </div>
