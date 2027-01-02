@@ -59,7 +59,7 @@ export default function About() {
         const mascotTravel = Math.max(48, mascotEndX - mascotStartX);
 
         const scrollDistance = Math.round(
-          gsap.utils.clamp(560, 1150, window.innerHeight * 1.15)
+          gsap.utils.clamp(560, 1150, window.innerHeight * 1.15),
         );
 
         gsap.set(pkg, {
@@ -105,7 +105,7 @@ export default function About() {
         tl.to(
           mascot,
           { x: mascotTravel, duration: 1.05, ease: "power1.inOut" },
-          0.2
+          0.2,
         ).to(
           mascot,
           {
@@ -115,19 +115,19 @@ export default function About() {
             duration: 0.105,
             ease: "sine.inOut",
           },
-          0.2
+          0.2,
         );
 
         tl.to(
           pkg,
           { scale: 0, opacity: 0, duration: 0.22, ease: "power2.in" },
-          1.0
+          1.0,
         );
 
         tl.to(
           mascot,
           { scale: 1.1, y: -4, duration: 0.16, ease: "power2.out" },
-          1.12
+          1.12,
         ).to(mascot, {
           scale: 1,
           y: 0,
@@ -143,7 +143,7 @@ export default function About() {
             duration: 0.55,
             ease: "power2.out",
           },
-          1.32
+          1.32,
         );
       }, section);
 
@@ -199,7 +199,7 @@ export default function About() {
     >
       <div
         ref={copyRef}
-        className="mx-auto flex max-w-2xl flex-col items-center px-5 text-center sm:max-w-3xl sm:px-8"
+        className="mx-auto flex max-w-2xl flex-col items-center px-5 text-center  sm:max-w-3xl sm:px-8"
       >
         <span className="text-xs font-semibold tracking-[0.2em] text-[#37C1FD]/80 uppercase sm:text-sm">
           About Trace
@@ -217,7 +217,7 @@ export default function About() {
 
       <div
         ref={stageRef}
-        className="relative flex w-full items-end justify-between px-0 pb-2 sm:px-2 lg:px-4"
+        className="relative flex w-full items-end justify-between sm:px-2 lg:px-4"
       >
         <div
           ref={warehouseRef}

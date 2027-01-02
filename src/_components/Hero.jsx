@@ -88,7 +88,7 @@ export default function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-screen flex-col justify-between overflow-x-clip bg-white"
+      className="relative flex h-screen flex-col justify-between overflow-x-clip bg-white"
     >
 
       <div
@@ -110,9 +110,9 @@ export default function Hero() {
 
         <p
           data-hero-anim
-          className="mt-6 max-w-lg text-base leading-relaxed text-[#0F2942] sm:text-lg"
+          className="mt-6 max-w-xl text-base leading-relaxed text-[#0F2942] sm:text-lg"
         >
-          Trace keeps you in the loop from pickup to delivery.
+          One real-time dashboard for live ETAs, route updates, and instant delivery alerts.
         </p>
 
         <div data-hero-anim className="mt-8 flex items-center gap-3">
