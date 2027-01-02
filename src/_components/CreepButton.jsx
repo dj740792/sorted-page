@@ -212,7 +212,7 @@ export default function TrackButton({
         </svg>
       </span>
 
-      {/* Top layer: flat pill covers 100% at rest */}
+
       <span
         ref={pillRef}
         className="relative z-10 inline-flex items-center justify-center rounded-2xl border-[1.2px] border-white bg-[#37C1FD] px-7 py-3 text-sm font-extrabold tracking-[0.08em] text-white uppercase will-change-transform sm:px-8 sm:py-3.5 sm:text-base"

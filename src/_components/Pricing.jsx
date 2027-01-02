@@ -1,124 +1,203 @@
 "use client";
 
-const FEATURES = [
-  "Unlimited live shipment timelines & courier auto-match",
-  "Batch paste from spreadsheets or order emails",
-  "Clean, read-only status links for buyers & teammates",
-  "Customs hold & hub delay alerts in one view",
-  "Priority support within 24 hours",
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { Check, Layers, Package, Radar } from "lucide-react";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+const PLANS = [
+  {
+    id: "starter",
+    price: "$0",
+    period: "/Month",
+    cta: "Start Free",
+    href: "#track",
+    Icon: Package,
+    features: [
+      "Up to 25 active shipments & courier auto-match",
+      "Manual tracking number lookup",
+      "Public status links for buyers",
+      "Basic delivery notifications",
+    ],
+  },
+  {
+    id: "pro",
+    price: "$9",
+    period: "/Month",
+    cta: "Upgrade to Pro",
+    href: "#track",
+    Icon: Radar,
+    features: [
+      "Unlimited live shipment timelines & courier auto-match",
+      "Batch paste from spreadsheets or order emails",
+      "Clean, read-only status links for buyers & teammates",
+      "Customs hold & hub delay alerts in one view",
+    ],
+  },
+  {
+    id: "pro-plus",
+    price: "$89",
+    period: "/Year",
+    cta: "Upgrade to Pro+",
+    href: "#track",
+    Icon: Layers,
+    features: [
+      "Everything in Pro, billed annually (save $19)",
+      "Priority webhook & CSV export pipelines",
+      "Team workspaces with shared carrier rules",
+      "Dedicated SLA support & custom branding",
+    ],
+  },
 ];
 
+function PricingCard({ plan, cardRef, className = "" }) {
+  const { Icon } = plan;
+
+  return (
+    <article
+      ref={cardRef}
+      className={`w-[280px] shrink-0 rounded-[2.25rem] bg-[#24B6FC] px-6 py-7 text-white shadow-none will-change-transform sm:w-[320px] sm:rounded-[2.5rem] sm:px-7 sm:py-9 lg:w-[350px] lg:rounded-[2.75rem] lg:px-8 lg:py-10 ${className}`}
+    >
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#24B6FC] sm:h-12 sm:w-12 sm:rounded-2xl">
+        <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.2} aria-hidden="true" />
+      </div>
+
+      <div className="mt-5 flex items-baseline gap-1.5 leading-none sm:mt-6">
+        <span className="font-[anton] text-4xl tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
+          {plan.price}
+        </span>
+        <span className="font-[anton] text-lg tracking-wide text-white/95 sm:text-xl lg:text-2xl">
+          {plan.period}
+        </span>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="mt-3.5 mb-5 border-t border-dashed border-white/75 sm:mt-4 sm:mb-6"
+      />
+
+      <ul className="space-y-2.5 text-[12.5px] font-medium leading-snug text-white/95 sm:space-y-3.5 sm:text-[13.5px]">
+        {plan.features.map((feature) => (
+          <li key={feature} className="flex items-start gap-2.5 sm:gap-3">
+            <span
+              aria-hidden="true"
+              className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[#24B6FC]"
+            >
+              <Check className="h-2.5 w-2.5" strokeWidth={3} />
+            </span>
+            <span>{feature}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-7 sm:mt-9">
+        <a
+          href={plan.href}
+          className="flex w-full items-center justify-center rounded-[1.15rem] bg-white px-5 py-3 font-[anton] text-xl tracking-wide text-[#24B6FC] shadow-none transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 sm:rounded-[1.25rem] sm:px-6 sm:py-3.5 sm:text-2xl"
+        >
+          {plan.cta}
+        </a>
+      </div>
+    </article>
+  );
+}
+
 export default function PricingSection() {
+  const sectionRef = useRef(null);
+  const leftCardRef = useRef(null);
+  const centerCardRef = useRef(null);
+  const rightCardRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const left = leftCardRef.current;
+        const center = centerCardRef.current;
+        const right = rightCardRef.current;
+        if (!left || !center || !right) return;
+
+        // Scrubbed timeline anchored to the centered stack:
+        // Cards start stacked directly behind the center card and fan out symmetrically
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 80%",
+            end: "center 50%",
+            scrub: 0.6,
+          },
+        });
+
+        tl.fromTo(
+          center,
+          { scale: 0.96, y: 18 },
+          { scale: 1, y: 0, ease: "power2.out", duration: 1 },
+          0,
+        )
+          .fromTo(
+            left,
+            { xPercent: 0, y: 18, rotate: 0, scale: 0.92, autoAlpha: 0 },
+            {
+              xPercent: -102,
+              y: 16,
+              rotate: -7,
+              scale: 0.95,
+              autoAlpha: 1,
+              ease: "power2.out",
+              duration: 1,
+            },
+            0,
+          )
+          .fromTo(
+            right,
+            { xPercent: 0, y: 18, rotate: 0, scale: 0.92, autoAlpha: 0 },
+            {
+              xPercent: 102,
+              y: 16,
+              rotate: 7,
+              scale: 0.95,
+              autoAlpha: 1,
+              ease: "power2.out",
+              duration: 1,
+            },
+            0,
+          );
+      });
+    },
+    { scope: sectionRef },
+  );
+
+  const [starter, pro, proPlus] = PLANS;
+
   return (
     <section
+      ref={sectionRef}
       id="pricing"
-      className="flex w-full items-center justify-center  px-4 py-20 sm:px-6 md:py-28"
+      className="flex w-full items-center justify-center overflow-x-clip bg-white px-4 py-20 sm:px-6 md:py-28"
     >
-      <div className="relative w-full max-w-md">
-        {/* Layered paper-cutout backing sheets */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-20 -translate-x-2.5 translate-y-4 -rotate-2 rounded-[2.25rem] border border-[#37C1FD]/25 bg-[#EBF4FF]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 translate-x-2 translate-y-2.5 rotate-1 rounded-[2.25rem] border border-[#37C1FD]/35 bg-[#B7E8FF]"
-        />
-
-        {/* Peeking Trace mascot sticker on bottom-right edge */}
-        <img
-          src="/logo.svg"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-4 -bottom-5 z-20 h-16 w-16 rotate-12 drop-shadow-[0_6px_12px_rgba(15,41,66,0.18)] sm:-right-6 sm:-bottom-6 sm:h-20 sm:w-20"
-        />
-
-        <article className="relative overflow-hidden rounded-[2.25rem] border-2 border-[#1FB0F0] bg-[#37C1FD] px-6 py-9 text-white shadow-[0_14px_0_#0F2942]/15 sm:px-9 sm:py-11">
-          {/* Top sticker badge */}
-          <div className="flex justify-center">
-            <span className="inline-flex -rotate-1 items-center rounded-full border border-[#0F2942]/15 bg-white px-4 py-1 text-xs font-bold tracking-wide text-[#0F2942] shadow-sm">
-              Early price · $149 after launch
-            </span>
-          </div>
-
-          {/* Price lockup */}
-          <div className="mt-6 text-center">
-            <p className="text-xs font-extrabold tracking-[0.22em] text-white/90 uppercase sm:text-sm">
-              Lifetime
-            </p>
-
-            <div className="mt-3 flex items-start justify-center gap-1 leading-none">
-              <span className="mt-2 text-2xl font-extrabold text-white/90 sm:text-3xl">
-                $
-              </span>
-              <span className="text-6xl font-extrabold tracking-tight text-white sm:text-7xl">
-                99
-              </span>
-            </div>
-
-            <p className="mt-2 text-sm font-semibold text-white/90">One time</p>
-          </div>
-
-          {/* Perforated divider */}
-          <div
-            aria-hidden="true"
-            className="my-7 border-t-2 border-dashed border-white/40"
+      {/* Scales the whole 3-card fan down smoothly on mobile so it stays identical */}
+      <div className="relative flex w-full origin-center scale-[0.58] items-center justify-center sm:scale-75 md:scale-90 lg:scale-100">
+        <div className="relative flex items-center justify-center">
+          <PricingCard
+            plan={starter}
+            cardRef={leftCardRef}
+            className="absolute top-0 left-0 z-10"
           />
-
-          {/* Checklist */}
-          <ul className="space-y-3.5 text-sm font-medium text-white sm:text-[15px]">
-            {FEATURES.map((feature) => (
-              <li key={feature} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[#37C1FD] shadow-xs">
-                  <svg
-                    viewBox="0 0 16 16"
-                    className="h-3.5 w-3.5"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M3.5 8.5L6.5 11.5L12.5 4.5"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-                <span className="leading-snug">{feature}</span>
-              </li>
-            ))}
-          </ul>
-
-          {/* Tactile pill CTA */}
-          <div className="mt-8">
-            <a
-              href="#track"
-              className="group flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#0F2942]/15 bg-white px-6 py-3.5 text-sm font-extrabold tracking-tight text-[#0F2942] shadow-[0_5px_0_#0F2942]/25 transition-all duration-150 hover:bg-[#F0F9FF] active:translate-y-1 active:shadow-[0_1px_0_#0F2942]/25 sm:text-base"
-            >
-              <span>Get lifetime access</span>
-              <span
-                aria-hidden="true"
-                className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              >
-                ↗
-              </span>
-            </a>
-          </div>
-
-          {/* Footnotes */}
-          <p className="mt-5 text-center text-xs leading-relaxed text-white/90">
-            Less than a month of most subscriptions, and it never renews.
-          </p>
-          <div className="mt-2 text-center">
-            <a
-              href="#redeem"
-              className="text-xs font-semibold text-white underline decoration-white/60 underline-offset-4 hover:decoration-white"
-            >
-              Already have a license?
-            </a>
-          </div>
-        </article>
+          <PricingCard
+            plan={pro}
+            cardRef={centerCardRef}
+            className="relative z-20"
+          />
+          <PricingCard
+            plan={proPlus}
+            cardRef={rightCardRef}
+            className="absolute top-0 left-0 z-10"
+          />
+        </div>
       </div>
     </section>
   );
