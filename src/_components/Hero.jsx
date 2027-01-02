@@ -11,25 +11,25 @@ const layers = [
   {
     key: "sky",
     src: "/hero-layers/01-sky-horizon1.svg",
-    className: "bottom-[18%] xl:bottom-[30%] z-10",
+    className: "bottom-[28%] xl:bottom-[30%] z-10",
     yPercent: -14,
   },
   {
     key: "back",
     src: "/hero-layers/02-back-mountain1.svg",
-    className: "bottom-[12%] xl:bottom-0 z-20",
+    className: "bottom-[22%] xl:bottom-0 z-20",
     yPercent: -26,
   },
   {
     key: "middle",
     src: "/hero-layers/03-middle-mountain1.svg",
-    className: "bottom-[4%] xl:bottom-[-8%] z-30",
+    className: "bottom-[18%] xl:bottom-[-8%] z-30",
     yPercent: -42,
   },
   {
     key: "front",
     src: "/hero-layers/04-front-mountain1.svg",
-    className: "bottom-0 xl:bottom-[-12%] z-40",
+    className: "bottom-[10%] xl:bottom-[-12%] z-40",
     yPercent: -58,
   },
 ];

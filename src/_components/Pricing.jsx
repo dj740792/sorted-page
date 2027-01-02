@@ -1,12 +1,6 @@
 "use client";
 
-import { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import { Check, Layers, Package, Radar } from "lucide-react";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const PLANS = [
   {
@@ -53,50 +47,53 @@ const PLANS = [
   },
 ];
 
-function PricingCard({ plan, cardRef, className = "" }) {
+function PricingCard({ plan }) {
   const { Icon } = plan;
 
   return (
-    <article
-      ref={cardRef}
-      className={`w-[280px] shrink-0 rounded-[2.25rem] bg-[#24B6FC] px-6 py-7 text-white shadow-none will-change-transform sm:w-[320px] sm:rounded-[2.5rem] sm:px-7 sm:py-9 lg:w-[350px] lg:rounded-[2.75rem] lg:px-8 lg:py-10 ${className}`}
-    >
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#24B6FC] sm:h-12 sm:w-12 sm:rounded-2xl">
-        <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.2} aria-hidden="true" />
+    <article className="w-full max-w-[320px] shrink-0 rounded-[2.25rem] bg-[#24B6FC] px-6 py-8 text-white sm:max-w-87.5 sm:rounded-[2.75rem] sm:px-8 sm:py-10">
+      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#24B6FC] sm:h-12 sm:w-12">
+        <Icon
+          className="h-5.5 w-5.5 sm:h-6 sm:w-6"
+          strokeWidth={2.2}
+          aria-hidden="true"
+        />
       </div>
 
       <div className="mt-5 flex items-baseline gap-1.5 leading-none sm:mt-6">
-        <span className="font-[anton] text-4xl tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
+        <span className="font-[anton] text-[2.7rem] tracking-tight sm:text-[3.35rem]">
           {plan.price}
         </span>
-        <span className="font-[anton] text-lg tracking-wide text-white/95 sm:text-xl lg:text-2xl">
+
+        <span className="font-[anton] text-lg tracking-wide sm:text-2xl">
           {plan.period}
         </span>
       </div>
 
       <div
         aria-hidden="true"
-        className="mt-3.5 mb-5 border-t border-dashed border-white/75 sm:mt-4 sm:mb-6"
+        className="mt-4 mb-6 border-t border-dashed border-white/75"
       />
 
-      <ul className="space-y-2.5 text-[12.5px] font-medium leading-snug text-white/95 sm:space-y-3.5 sm:text-[13.5px]">
+      <ul className="space-y-3 text-[13px] font-medium leading-snug text-white/95 sm:space-y-3.5 sm:text-[13.5px]">
         {plan.features.map((feature) => (
-          <li key={feature} className="flex items-start gap-2.5 sm:gap-3">
+          <li key={feature} className="flex items-start gap-3">
             <span
               aria-hidden="true"
               className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-white text-[#24B6FC]"
             >
               <Check className="h-2.5 w-2.5" strokeWidth={3} />
             </span>
+
             <span>{feature}</span>
           </li>
         ))}
       </ul>
 
-      <div className="mt-7 sm:mt-9">
+      <div className="mt-8 sm:mt-9">
         <a
           href={plan.href}
-          className="flex w-full items-center justify-center rounded-[1.15rem] bg-white px-5 py-3 font-[anton] text-xl tracking-wide text-[#24B6FC] shadow-none transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 sm:rounded-[1.25rem] sm:px-6 sm:py-3.5 sm:text-2xl"
+          className="flex w-full items-center justify-center rounded-[1.25rem] bg-white px-6 py-3 font-[anton] text-xl tracking-wide text-[#24B6FC] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0.5 sm:py-3.5 sm:text-2xl"
         >
           {plan.cta}
         </a>
@@ -106,98 +103,15 @@ function PricingCard({ plan, cardRef, className = "" }) {
 }
 
 export default function PricingSection() {
-  const sectionRef = useRef(null);
-  const leftCardRef = useRef(null);
-  const centerCardRef = useRef(null);
-  const rightCardRef = useRef(null);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const left = leftCardRef.current;
-        const center = centerCardRef.current;
-        const right = rightCardRef.current;
-        if (!left || !center || !right) return;
-
-        // Scrubbed timeline anchored to the centered stack:
-        // Cards start stacked directly behind the center card and fan out symmetrically
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            end: "center 50%",
-            scrub: 0.6,
-          },
-        });
-
-        tl.fromTo(
-          center,
-          { scale: 0.96, y: 18 },
-          { scale: 1, y: 0, ease: "power2.out", duration: 1 },
-          0,
-        )
-          .fromTo(
-            left,
-            { xPercent: 0, y: 18, rotate: 0, scale: 0.92, autoAlpha: 0 },
-            {
-              xPercent: -102,
-              y: 16,
-              rotate: -7,
-              scale: 0.95,
-              autoAlpha: 1,
-              ease: "power2.out",
-              duration: 1,
-            },
-            0,
-          )
-          .fromTo(
-            right,
-            { xPercent: 0, y: 18, rotate: 0, scale: 0.92, autoAlpha: 0 },
-            {
-              xPercent: 102,
-              y: 16,
-              rotate: 7,
-              scale: 0.95,
-              autoAlpha: 1,
-              ease: "power2.out",
-              duration: 1,
-            },
-            0,
-          );
-      });
-    },
-    { scope: sectionRef },
-  );
-
-  const [starter, pro, proPlus] = PLANS;
-
   return (
     <section
-      ref={sectionRef}
       id="pricing"
-      className="flex w-full items-center justify-center overflow-x-clip bg-white px-4 py-20 sm:px-6 md:py-28"
+      className="flex w-full items-center justify-center bg-white px-4 py-16 sm:px-6 sm:py-20 md:py-28"
     >
-      {/* Scales the whole 3-card fan down smoothly on mobile so it stays identical */}
-      <div className="relative flex w-full origin-center scale-[0.58] items-center justify-center sm:scale-75 md:scale-90 lg:scale-100">
-        <div className="relative flex items-center justify-center">
-          <PricingCard
-            plan={starter}
-            cardRef={leftCardRef}
-            className="absolute top-0 left-0 z-10"
-          />
-          <PricingCard
-            plan={pro}
-            cardRef={centerCardRef}
-            className="relative z-20"
-          />
-          <PricingCard
-            plan={proPlus}
-            cardRef={rightCardRef}
-            className="absolute top-0 left-0 z-10"
-          />
-        </div>
+      <div className="flex w-full max-w-6xl flex-col items-center justify-center gap-5 md:flex-row md:gap-6">
+        {PLANS.map((plan) => (
+          <PricingCard key={plan.id} plan={plan} />
+        ))}
       </div>
     </section>
   );
